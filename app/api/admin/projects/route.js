@@ -10,11 +10,32 @@ function normalizeProjectDate(val) {
   return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : null;
 }
 
-function isMissingProjectDateColumnError(error) {
+function normalizeOptionalUrl(val) {
+  if (!val || typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed === '#') return null;
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+const EXTENDED_COLUMNS = ['project_date', 'role_label', 'highlight', 'project_status'];
+
+function isMissingExtendedColumnError(error) {
   if (!error) return false;
   const code = String(error.code || '');
   const msg = String(error.message || '').toLowerCase();
-  return (code === '42703' || code === 'PGRST204') && msg.includes('project_date');
+  if (code !== '42703' && code !== 'PGRST204') return false;
+  return EXTENDED_COLUMNS.some((col) => msg.includes(col));
+}
+
+function stripExtendedColumns(row) {
+  const copy = { ...row };
+  for (const col of EXTENDED_COLUMNS) {
+    delete copy[col];
+  }
+  return copy;
 }
 
 export async function GET(request) {
@@ -47,7 +68,10 @@ export async function POST(request) {
     const {
       title,
       category,
+      roleLabel,
+      role_label,
       description,
+      highlight,
       goal,
       architecture,
       features,
@@ -55,6 +79,8 @@ export async function POST(request) {
       images,
       technologies,
       type,
+      projectStatus,
+      project_status,
       demoUrl,
       githubUrl,
       details,
@@ -65,28 +91,38 @@ export async function POST(request) {
 
     if (!title || !category || !image) {
       return NextResponse.json(
-        { success: false, error: 'Judul, kategori, dan gambar cover wajib diisi.' },
+        { success: false, error: 'Judul, kategori filter, dan gambar mockup/cover wajib diisi.' },
         { status: 400 }
       );
     }
 
     const supabase = createServerClient();
     const resolvedDate = normalizeProjectDate(projectDate ?? project_date);
+    const resolvedDemoUrl = normalizeOptionalUrl(demoUrl);
+    const resolvedGithubUrl = normalizeOptionalUrl(githubUrl);
+    const resolvedStatus =
+      (projectStatus ?? project_status)?.trim() ||
+      (resolvedDemoUrl ? 'Production' : 'Case Study');
+    const resolvedRoleLabel = (roleLabel ?? role_label)?.trim() || null;
+    const resolvedHighlight = highlight?.trim() || null;
 
     const row = {
-      title,
+      title: title.trim(),
       category,
-      description: description || null,
-      goal: goal || null,
-      architecture: architecture || null,
+      role_label: resolvedRoleLabel,
+      description: description?.trim() || null,
+      highlight: resolvedHighlight,
+      goal: goal?.trim() || null,
+      architecture: architecture?.trim() || null,
       features: Array.isArray(features) ? features : [],
       image,
-      images: Array.isArray(images) ? images : (images ? [images] : [image]),
+      images: Array.isArray(images) && images.length > 0 ? images : [image],
       technologies: Array.isArray(technologies) ? technologies : [],
-      type: type || 'project',
-      demo_url: demoUrl || null,
-      github_url: githubUrl || null,
-      details: details || null,
+      type: resolvedDemoUrl ? 'demo' : type || 'project',
+      project_status: resolvedStatus,
+      demo_url: resolvedDemoUrl,
+      github_url: resolvedGithubUrl,
+      details: details?.trim() || null,
       project_date: resolvedDate,
       featured: Boolean(featured),
     };
@@ -98,16 +134,17 @@ export async function POST(request) {
       .select()
       .single();
 
-    if (error && isMissingProjectDateColumnError(error)) {
-      const { project_date: _omitted, ...rowWithoutDate } = row;
+    if (error && isMissingExtendedColumnError(error)) {
+      const fallbackRow = stripExtendedColumns(row);
       const retry = await supabase
         .from('projects')
-        .insert([rowWithoutDate])
+        .insert([fallbackRow])
         .select()
         .single();
       data = retry.data;
       error = retry.error;
-      notice = 'Jalankan supabase/extend4.sql agar tanggal proyek tersimpan ke kolom project_date.';
+      notice =
+        'Proyek tersimpan! Jalankan supabase/extend5.sql di Supabase SQL Editor agar atribut baru (role, highlight, status, tanggal) ikut tersimpan.';
     }
 
     if (error) throw error;
@@ -142,19 +179,36 @@ export async function PUT(request) {
 
     const supabase = createServerClient();
     const row = {};
-    if (updates.title !== undefined) row.title = updates.title;
+    if (updates.title !== undefined) row.title = updates.title?.trim() || updates.title;
     if (updates.category !== undefined) row.category = updates.category;
-    if (updates.description !== undefined) row.description = updates.description;
-    if (updates.goal !== undefined) row.goal = updates.goal;
-    if (updates.architecture !== undefined) row.architecture = updates.architecture;
+    if (updates.roleLabel !== undefined || updates.role_label !== undefined) {
+      const rl = updates.roleLabel ?? updates.role_label;
+      row.role_label = rl ? String(rl).trim() : null;
+    }
+    if (updates.description !== undefined) row.description = updates.description?.trim() || null;
+    if (updates.highlight !== undefined) {
+      row.highlight = updates.highlight ? String(updates.highlight).trim() : null;
+    }
+    if (updates.goal !== undefined) row.goal = updates.goal?.trim() || null;
+    if (updates.architecture !== undefined) row.architecture = updates.architecture?.trim() || null;
     if (updates.features !== undefined) row.features = updates.features;
     if (updates.image !== undefined) row.image = updates.image;
     if (updates.images !== undefined) row.images = updates.images;
     if (updates.technologies !== undefined) row.technologies = updates.technologies;
-    if (updates.type !== undefined) row.type = updates.type;
-    if (updates.demoUrl !== undefined) row.demo_url = updates.demoUrl;
-    if (updates.githubUrl !== undefined) row.github_url = updates.githubUrl;
-    if (updates.details !== undefined) row.details = updates.details;
+    if (updates.demoUrl !== undefined) {
+      row.demo_url = normalizeOptionalUrl(updates.demoUrl);
+    }
+    if (updates.githubUrl !== undefined) {
+      row.github_url = normalizeOptionalUrl(updates.githubUrl);
+    }
+    if (updates.type !== undefined) {
+      row.type = row.demo_url ? 'demo' : updates.type;
+    }
+    if (updates.projectStatus !== undefined || updates.project_status !== undefined) {
+      const ps = updates.projectStatus ?? updates.project_status;
+      row.project_status = ps ? String(ps).trim() : null;
+    }
+    if (updates.details !== undefined) row.details = updates.details?.trim() || null;
     if (updates.projectDate !== undefined || updates.project_date !== undefined) {
       row.project_date = normalizeProjectDate(updates.projectDate ?? updates.project_date);
     }
@@ -168,17 +222,18 @@ export async function PUT(request) {
       .select()
       .single();
 
-    if (error && isMissingProjectDateColumnError(error)) {
-      const { project_date: _omitted, ...rowWithoutDate } = row;
+    if (error && isMissingExtendedColumnError(error)) {
+      const fallbackRow = stripExtendedColumns(row);
       const retry = await supabase
         .from('projects')
-        .update(rowWithoutDate)
+        .update(fallbackRow)
         .eq('id', id)
         .select()
         .single();
       data = retry.data;
       error = retry.error;
-      notice = 'Jalankan supabase/extend4.sql agar tanggal proyek tersimpan ke kolom project_date.';
+      notice =
+        'Perubahan tersimpan! Jalankan supabase/extend5.sql di Supabase SQL Editor agar atribut baru (role, highlight, status, tanggal) ikut tersimpan.';
     }
 
     if (error) throw error;

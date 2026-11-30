@@ -5,8 +5,35 @@ import Link from 'next/link';
 import { allPortfolioData, portfolioCategories, portfolioData } from '../data/portfolioData';
 import socialData from '../data/socialData.json';
 import { useAudienceMode } from '../hooks/useAudienceMode';
-import { formatProjectDate, getProjectDateValue, sortProjectsByNewest } from '../../lib/projectDate';
+import {
+  formatProjectDate,
+  getProjectDateValue,
+  getProjectYear,
+  sortProjectsByNewest,
+} from '../../lib/projectDate';
 import './Portfolio.css';
+
+const resolveHighlightText = (portfolio) =>
+  portfolio?.highlight?.trim() ||
+  (portfolio?.details ? String(portfolio.details).split('.')[0].trim() : '') ||
+  (Array.isArray(portfolio?.features) && portfolio.features[0]
+    ? String(portfolio.features[0]).trim()
+    : '');
+
+const resolveStatusLabel = (portfolio, hasLiveDemo) =>
+  portfolio?.projectStatus?.trim() ||
+  portfolio?.project_status?.trim() ||
+  (hasLiveDemo ? 'Production' : 'Case Study');
+
+const resolveRoleOrCategory = (portfolio) => {
+  const fallbackCat = portfolioCategories.find((cat) => cat.id === portfolio?.category)?.name;
+  return (
+    portfolio?.roleLabel?.trim() ||
+    portfolio?.role_label?.trim() ||
+    fallbackCat ||
+    'Software Project'
+  );
+};
 
 // Modal untuk detail portfolio
 const PortfolioModal = ({ portfolio, isOpen, onClose, isLatest }) => {
@@ -157,7 +184,7 @@ const PortfolioModal = ({ portfolio, isOpen, onClose, isLatest }) => {
             <div className="portfolio-modal-header-unique">
               <div className="portfolio-modal-title-row-unique">
                 <span className="portfolio-category-badge-unique">
-                  {portfolioCategories.find(cat => cat.id === portfolio.category)?.name}
+                  {resolveRoleOrCategory(portfolio)}
                 </span>
                 {isLatest && (
                   <span className="portfolio-latest-pill-unique">
@@ -169,15 +196,12 @@ const PortfolioModal = ({ portfolio, isOpen, onClose, isLatest }) => {
                     <i className="fa fa-calendar"></i> {formattedDate}
                   </span>
                 )}
-                {hasLiveDemo ? (
-                  <span className="portfolio-status-pill-unique online">
-                    <span className="status-dot"></span> Live Online
-                  </span>
-                ) : (
-                  <span className="portfolio-status-pill-unique offline">
-                    <span className="status-dot"></span> Dokumentasi Lengkap
-                  </span>
-                )}
+                <span
+                  className={`portfolio-status-pill-unique ${hasLiveDemo ? 'online' : 'offline'}`}
+                >
+                  <span className="status-dot"></span>{' '}
+                  {resolveStatusLabel(portfolio, hasLiveDemo)}
+                </span>
               </div>
               <h3 className="portfolio-modal-title-unique">{portfolio.title}</h3>
             </div>
@@ -209,16 +233,26 @@ const PortfolioModal = ({ portfolio, isOpen, onClose, isLatest }) => {
                     <div className="portfolio-deploy-banner-unique online">
                       <i className="fa fa-globe"></i>
                       <div>
-                        <strong>Status Proyek: Live Online</strong>
-                        <span>Aplikasi telah terdeploy dan dapat langsung dicoba melalui tombol Live Demo di bawah.</span>
+                        <strong>Status Proyek: {resolveStatusLabel(portfolio, true)}</strong>
+                        <span>Versi live / production aktif dan dapat langsung dicoba melalui tombol Live Demo di bawah.</span>
                       </div>
                     </div>
                   ) : (
                     <div className="portfolio-deploy-banner-unique offline">
                       <i className="fa fa-laptop"></i>
                       <div>
-                        <strong>Status Proyek: Dokumentasi Halaman</strong>
-                        <span>Seluruh antarmuka halaman didokumentasikan lengkap melalui tangkapan layar (screenshot) di samping. Anda juga dapat meminta live demo privat.</span>
+                        <strong>Status Proyek: {resolveStatusLabel(portfolio, false)}</strong>
+                        <span>Seluruh antarmuka halaman didokumentasikan lengkap melalui tangkapan layar (screenshot) di samping.</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {resolveHighlightText(portfolio) && (
+                    <div className="portfolio-modal-highlight-box-unique">
+                      <i className="fa fa-bolt"></i>
+                      <div>
+                        <strong>Impact &amp; Highlight Utama</strong>
+                        <p>{resolveHighlightText(portfolio)}</p>
                       </div>
                     </div>
                   )}
@@ -356,14 +390,22 @@ const PortfolioCard = ({ portfolio, onClick, isLatest }) => {
   const [imageError, setImageError] = useState(false);
 
   const images = portfolio.images || [portfolio.image];
-  const coverImage = portfolio.image || (portfolio.images && portfolio.images[0]?.url) || (portfolio.images && portfolio.images[0]);
+  const coverImage =
+    portfolio.image ||
+    (portfolio.images && portfolio.images[0]?.url) ||
+    (portfolio.images && portfolio.images[0]);
   const hasLiveDemo = Boolean(portfolio.demoUrl && portfolio.demoUrl !== '#');
   const formattedDate = formatProjectDate(getProjectDateValue(portfolio));
+  const projectYear = getProjectYear(portfolio);
+  const roleLabel = resolveRoleOrCategory(portfolio);
+  const statusLabel = resolveStatusLabel(portfolio, hasLiveDemo);
+  const highlightText = resolveHighlightText(portfolio);
+  const techList = Array.isArray(portfolio.technologies) ? portfolio.technologies : [];
 
   const handleImageLoad = (e) => {
     const img = e.target;
     const aspectRatio = img.naturalWidth / img.naturalHeight;
-    
+
     if (aspectRatio > 1.3) {
       setImageAspectRatio('landscape');
     } else if (aspectRatio < 0.8) {
@@ -377,8 +419,8 @@ const PortfolioCard = ({ portfolio, onClick, isLatest }) => {
     <div className="portfolio-card-unique" onClick={() => onClick(portfolio)}>
       <div className={`portfolio-card-image-unique ${imageAspectRatio}`}>
         {!imageError ? (
-          <img 
-            src={coverImage} 
+          <img
+            src={coverImage}
             alt={portfolio.title}
             onLoad={handleImageLoad}
             onError={() => setImageError(true)}
@@ -399,53 +441,122 @@ const PortfolioCard = ({ portfolio, onClick, isLatest }) => {
 
         {/* Badge Jumlah Halaman Dokumentasi jika > 1 */}
         {images.length > 1 && (
-          <div className="card-doc-count-badge-unique" title={`${images.length} Halaman Dokumentasi Tersedia`}>
+          <div
+            className="card-doc-count-badge-unique"
+            title={`${images.length} Halaman Dokumentasi Tersedia`}
+          >
             <i className="fa fa-clone"></i>
             <span>{images.length} Halaman</span>
           </div>
         )}
-        
+
         <div className="portfolio-card-overlay-unique">
           <div className="portfolio-card-actions-unique">
             {hasLiveDemo ? (
               <div className="portfolio-type-badge-unique demo">
                 <i className="fa fa-external-link"></i>
-                <span>Live Demo</span>
+                <span>{statusLabel}</span>
               </div>
             ) : (
               <div className="portfolio-type-badge-unique offline">
                 <i className="fa fa-camera"></i>
-                <span>Dokumentasi SS</span>
+                <span>{statusLabel}</span>
               </div>
             )}
-            <button className="btn-view-unique">
-              <i className="fa fa-eye"></i> Lihat Detail
+            <button type="button" className="btn-view-unique">
+              <i className="fa fa-eye"></i> Lihat Case Study
             </button>
           </div>
         </div>
       </div>
-      
+
       <div className="portfolio-card-content-unique">
+        {/* Kategori/Peran & Status Proyek / Tahun */}
         <div className="portfolio-card-meta-row-unique">
-          <div className="portfolio-card-category-unique">
-            {portfolioCategories.find(cat => cat.id === portfolio.category)?.name}
-          </div>
-          {formattedDate && (
-            <span className="portfolio-card-date-unique">
-              <i className="fa fa-calendar"></i> {formattedDate}
+          <div className="portfolio-card-category-unique">{roleLabel}</div>
+          <div className="portfolio-card-status-group-unique">
+            <span
+              className={`portfolio-card-status-pill-unique ${hasLiveDemo ? 'live' : 'case-study'}`}
+            >
+              <span className="status-mini-dot"></span>
+              {statusLabel}
             </span>
-          )}
+            {projectYear && (
+              <span
+                className="portfolio-card-year-pill-unique"
+                title={formattedDate || projectYear}
+              >
+                {projectYear}
+              </span>
+            )}
+          </div>
         </div>
+
         <h3 className="portfolio-card-title-unique">{portfolio.title}</h3>
         <p className="portfolio-card-description-unique">{portfolio.description}</p>
-        
+
+        {/* Impact / Highlight Fitur (1 Baris) */}
+        {highlightText && (
+          <div className="portfolio-card-highlight-unique" title={highlightText}>
+            <i className="fa fa-bolt"></i>
+            <span>{highlightText}</span>
+          </div>
+        )}
+
+        {/* Tech Stack (Maksimal 4-5 Tag) */}
         <div className="portfolio-card-tech-unique">
-          {portfolio.technologies.slice(0, 3).map((tech, index) => (
-            <span key={index} className="tech-tag-small-unique">{tech}</span>
+          {techList.slice(0, 5).map((tech, index) => (
+            <span key={index} className="tech-tag-small-unique">
+              {tech}
+            </span>
           ))}
-          {portfolio.technologies.length > 3 && (
-            <span className="tech-more-unique">+{portfolio.technologies.length - 3}</span>
+          {techList.length > 5 && (
+            <span className="tech-more-unique">+{techList.length - 5}</span>
           )}
+        </div>
+
+        {/* Call-to-Action (CTA) Links */}
+        <div className="portfolio-card-cta-row-unique">
+          {hasLiveDemo && (
+            <a
+              href={portfolio.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="card-cta-btn-unique live"
+              title="Buka Versi Production / Live Demo"
+            >
+              <i className="fa fa-external-link"></i>
+              <span>Live Demo</span>
+            </a>
+          )}
+
+          {portfolio.githubUrl && (
+            <a
+              href={portfolio.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="card-cta-btn-unique github"
+              title="Lihat Source Code di GitHub"
+            >
+              <i className="fa fa-github"></i>
+              <span>GitHub</span>
+            </a>
+          )}
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick(portfolio);
+            }}
+            className="card-cta-btn-unique detail"
+            title="Buka Rincian Proyek & Case Study"
+          >
+            <i className="fa fa-file-text-o"></i>
+            <span>Detail</span>
+          </button>
         </div>
       </div>
     </div>

@@ -235,6 +235,9 @@
   border: 2px solid rgba(40, 167, 69, 0.2);
   color: #ffffff;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .all-projects-card-unique::before {
@@ -493,25 +496,77 @@
 
 /* Portfolio Card Content for All Projects */
 .all-projects-card-content-unique {
-  padding: 30px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .all-projects-card-meta-row-unique {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .all-projects-card-category-unique {
-  color: var(--primary-color, #28a745);
-  font-size: 13px;
+  color: var(--primary-color-light, #34ce57);
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.7px;
   margin-bottom: 0;
+}
+
+.portfolio-card-status-group-unique {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.portfolio-card-status-pill-unique {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.portfolio-card-status-pill-unique.live {
+  background: rgba(var(--primary-color-rgb, 40, 167, 69), 0.16);
+  border: 1px solid rgba(var(--primary-color-rgb, 40, 167, 69), 0.4);
+  color: var(--primary-color-light, #34ce57);
+}
+
+.portfolio-card-status-pill-unique.case-study {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+}
+
+.portfolio-card-status-pill-unique .status-mini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.portfolio-card-year-pill-unique {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
 }
 
 .portfolio-card-date-unique {
@@ -562,35 +617,162 @@
 }
 
 .all-projects-card-title-unique {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
   color: #ffffff;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
   line-height: 1.3;
 }
 
 .all-projects-card-description-unique {
   color: #cccccc;
-  line-height: 1.7;
-  margin-bottom: 25px;
-  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.portfolio-card-highlight-unique {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(var(--primary-color-rgb, 40, 167, 69), 0.09);
+  border-left: 3px solid var(--primary-color, #28a745);
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.portfolio-card-highlight-unique i {
+  color: var(--primary-color-light, #34ce57);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.portfolio-card-highlight-unique span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.portfolio-card-cta-row-unique {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-cta-btn-unique {
+  flex: 1;
+  min-width: 92px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-cta-btn-unique.live {
+  background: linear-gradient(135deg, var(--primary-color, #28a745), var(--primary-color-dark, #1e7e34));
+  border: 1px solid var(--primary-color, #28a745);
+  color: #ffffff;
+}
+
+.card-cta-btn-unique.live:hover {
+  color: #ffffff;
+  text-decoration: none;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.card-cta-btn-unique.github {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+.card-cta-btn-unique.github:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.card-cta-btn-unique.detail {
+  background: rgba(var(--primary-color-rgb, 40, 167, 69), 0.12);
+  border: 1px solid rgba(var(--primary-color-rgb, 40, 167, 69), 0.35);
+  color: var(--primary-color-light, #34ce57);
+}
+
+.card-cta-btn-unique.detail:hover {
+  background: rgba(var(--primary-color-rgb, 40, 167, 69), 0.24);
+  color: #ffffff;
+}
+
+.portfolio-modal-highlight-box-unique {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: rgba(var(--primary-color-rgb, 40, 167, 69), 0.1);
+  border: 1px solid rgba(var(--primary-color-rgb, 40, 167, 69), 0.35);
+  margin-bottom: 16px;
+}
+
+.portfolio-modal-highlight-box-unique i {
+  font-size: 16px;
+  color: var(--primary-color-light, #34ce57);
+  margin-top: 2px;
+}
+
+.portfolio-modal-highlight-box-unique strong {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primary-color-light, #34ce57);
+  margin-bottom: 3px;
+}
+
+.portfolio-modal-highlight-box-unique p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #f1f5f9;
+  line-height: 1.5;
 }
 
 .all-projects-card-tech-unique {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
+  margin-bottom: 16px;
 }
 
 .all-projects-tech-tag-unique {
-  padding: 6px 12px;
-  background: rgba(40, 167, 69, 0.2);
-  color: #28a745;
+  padding: 5px 12px;
+  background: rgba(var(--primary-color-rgb, 40, 167, 69), 0.18);
+  color: var(--primary-color-light, #34ce57);
   border-radius: 18px;
   font-size: 12px;
   font-weight: 500;
-  border: 1px solid rgba(40, 167, 69, 0.3);
+  border: 1px solid rgba(var(--primary-color-rgb, 40, 167, 69), 0.3);
 }
 
 .all-projects-tech-more-unique {
