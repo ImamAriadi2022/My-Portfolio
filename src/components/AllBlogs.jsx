@@ -5,15 +5,24 @@ import Link from 'next/link';
 import { blogData } from '../data/blogData';
 import './AllBlogs.css';
 
-// Blog categories for filtering
-const blogCategories = [
-  { id: 'all', name: 'Semua Artikel', icon: 'fa-th-large' },
-  { id: 'React', name: 'React', icon: 'fa-atom' },
-  { id: 'Backend', name: 'Backend', icon: 'fa-server' },
-  { id: 'CSS', name: 'CSS', icon: 'fa-paint-brush' },
-  { id: 'JavaScript', name: 'JavaScript', icon: 'fa-code' },
-  { id: 'Tutorial', name: 'Tutorial', icon: 'fa-graduation-cap' }
-];
+const CATEGORY_ICON_MAP = {
+  all: 'fa-th-large',
+  web: 'fa-globe',
+  react: 'fa-code',
+  'next.js': 'fa-bolt',
+  backend: 'fa-server',
+  mobile: 'fa-mobile',
+  css: 'fa-paint-brush',
+  javascript: 'fa-code',
+  tutorial: 'fa-graduation-cap',
+  tutorials: 'fa-graduation-cap',
+  ai: 'fa-cogs',
+};
+
+const getCategoryIcon = (categoryId) => {
+  const key = String(categoryId || '').trim().toLowerCase();
+  return CATEGORY_ICON_MAP[key] || 'fa-tag';
+};
 
 // Modal untuk detail blog
 const BlogModal = ({ blog, isOpen, onClose }) => {
@@ -116,10 +125,10 @@ const BlogCard = ({ blog, onClick }) => {
 };
 
 // Filter buttons komponen
-const BlogFilter = ({ activeCategory, onFilterChange }) => {
+const BlogFilter = ({ categories, activeCategory, onFilterChange }) => {
   return (
     <div className="all-blogs-filter-unique">
-      {blogCategories.map((category) => (
+      {categories.map((category) => (
         <button
           key={category.id}
           className={`all-blogs-filter-btn ${activeCategory === category.id ? 'active' : ''}`}
@@ -141,10 +150,24 @@ const AllBlogs = ({ initialBlogs }) => {
 
   const blogsList = initialBlogs && initialBlogs.length > 0 ? initialBlogs : blogData;
 
-  // Filter blogs based on category
-  const filteredBlogs = activeCategory === 'all' 
-    ? blogsList 
-    : blogsList.filter(blog => blog.category === activeCategory);
+  const uniqueCategoryNames = Array.from(
+    new Set(blogsList.map((b) => b.category?.trim()).filter(Boolean))
+  );
+  const dynamicCategories = [
+    { id: 'all', name: 'Semua Artikel', icon: 'fa-th-large' },
+    ...uniqueCategoryNames.map((cat) => ({
+      id: cat,
+      name: cat,
+      icon: getCategoryIcon(cat),
+    })),
+  ];
+
+  // Filter blogs based on category (case-insensitive)
+  const filteredBlogs = activeCategory === 'all'
+    ? blogsList
+    : blogsList.filter(
+        (blog) => blog.category?.trim().toLowerCase() === activeCategory.toLowerCase()
+      );
 
   const handleBlogClick = (blog) => {
     setSelectedBlog(blog);
@@ -176,7 +199,8 @@ const AllBlogs = ({ initialBlogs }) => {
       {/* Blog Content */}
       <section className="all-blogs-content-unique">
         <div className="container">
-          <BlogFilter 
+          <BlogFilter
+            categories={dynamicCategories}
             activeCategory={activeCategory}
             onFilterChange={setActiveCategory}
           />
@@ -197,7 +221,7 @@ const AllBlogs = ({ initialBlogs }) => {
             </div>
             <div className="blog-stat-item-unique">
               <span className="blog-stat-number-unique">
-                {Math.round(filteredBlogs.reduce((sum, b) => sum + parseInt(b.readTime), 0) / filteredBlogs.length) || 0}
+                {Math.round(filteredBlogs.reduce((sum, b) => sum + (parseInt(b.readTime, 10) || 0), 0) / (filteredBlogs.length || 1)) || 0}
               </span>
               <span className="blog-stat-label-unique">Rata-rata Waktu Baca (menit)</span>
             </div>

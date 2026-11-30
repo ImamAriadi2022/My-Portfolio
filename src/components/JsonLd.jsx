@@ -1,5 +1,22 @@
+import socialData from '../data/socialData.json';
+
 export default function JsonLd() {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://imamdev.my.id';
+
+  const socialList = Array.isArray(socialData)
+    ? socialData
+    : socialData?.socialLinks || socialData?.socials || [];
+
+  const sameAsLinks = socialList
+    .filter(
+      (item) =>
+        item &&
+        item.enabled !== false &&
+        item.id?.toLowerCase() !== 'whatsapp' &&
+        typeof item.url === 'string' &&
+        item.url.startsWith('https://')
+    )
+    .map((item) => item.url);
 
   const personSchema = {
     '@context': 'https://schema.org',
@@ -8,17 +25,12 @@ export default function JsonLd() {
     alternateName: 'Imam',
     url: baseUrl,
     image: `${baseUrl}/assets/img/hero-section.png`,
-    jobTitle: 'Fullstack Web & Mobile Developer',
+    jobTitle: 'Fullstack Web & Mobile Software Engineer',
     worksFor: {
       '@type': 'Organization',
-      name: 'Freelance & Independent Software Engineering',
+      name: 'Software Engineering — Open to Opportunities',
     },
-    sameAs: [
-      'https://github.com/ImamAriadi2022',
-      'https://linkedin.com/in/imam-ariadi',
-      'https://instagram.com/imamariadi_',
-      'https://medium.com/@imam-ariadi',
-    ],
+    sameAs: sameAsLinks,
     knowsAbout: [
       'Next.js',
       'React',
@@ -39,25 +51,12 @@ export default function JsonLd() {
     name: 'Imam Ariadi Portfolio',
     url: baseUrl,
     description:
-      'Portofolio profesional dan blog teknis Imam Ariadi, Fullstack Web & Mobile Developer berfokus pada ekosistem React, Next.js, dan Supabase.',
+      'Portofolio profesional dan tulisan teknis Imam Ariadi, Fullstack Web & Mobile Software Engineer dengan fokus pada ekosistem React, Next.js, Node.js, dan Supabase.',
     author: {
       '@type': 'Person',
       name: 'Imam Ariadi',
     },
     inLanguage: 'id-ID',
-  };
-
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    name: 'Jasa Pembuatan Website & Bimbingan IT - Imam Ariadi',
-    image: `${baseUrl}/assets/img/hero-section.png`,
-    url: baseUrl,
-    priceRange: 'Rp 150.000 - Rp 6.000.000',
-    address: {
-      '@type': 'PostalAddress',
-      addressCountry: 'ID',
-    },
   };
 
   return (
@@ -69,10 +68,6 @@ export default function JsonLd() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
       />
     </>
   );

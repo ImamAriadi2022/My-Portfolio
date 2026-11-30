@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import ParticlesBackground from './ParticlesBackground';
 import { useAudienceMode } from '../hooks/useAudienceMode';
 
@@ -158,7 +157,10 @@ const HeroSection = ({ onOpenContact }) => {
                   <span className="hero-cursor" aria-hidden="true">|</span>
                 </span>
               </h1>
-              <p>Saya seorang Web &amp; Mobile Developer berpengalaman lebih dari 3 tahun, berfokus pada pengembangan backend, frontend, dan fullstack untuk aplikasi web dan mobile modern.
+              <p>
+                {isClientMode
+                  ? 'Saya seorang Web & Mobile Developer berpengalaman lebih dari 3 tahun. Siap membantu bisnis, UMKM, hingga individu membangun website profesional, aplikasi web & mobile custom, serta solusi teknis lainnya.'
+                  : 'Saya seorang Fullstack Web & Mobile Software Engineer berpengalaman lebih dari 3 tahun dalam merancang arsitektur backend, antarmuka web/mobile modern, dan sistem produksi yang skalabel.'}
               </p>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <button
@@ -178,7 +180,7 @@ const HeroSection = ({ onOpenContact }) => {
                     transition: 'all 0.3s ease',
                   }}
                 >
-                  Hubungi Saya
+                  {isClientMode ? 'Konsultasi Proyek' : 'Hubungi / Rekrut Saya'}
                 </button>
                 {isHrdMode && (
                   <a 
@@ -191,13 +193,18 @@ const HeroSection = ({ onOpenContact }) => {
                   </a>
                 )}
                 {isClientMode && (
-                  <Link 
-                    href="/admin/login" 
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('pricing');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
                     className="btn btn-secondary banner_btn btn-hero-client-login"
+                    style={{ cursor: 'pointer' }}
                   >
-                    <i className="fa fa-sign-in" style={{ marginRight: '6px' }}></i>
-                    Login Portal
-                  </Link>
+                    <i className="fa fa-tags" style={{ marginRight: '6px' }}></i>
+                    Lihat Paket Harga
+                  </button>
                 )}
               </div>
             </div>

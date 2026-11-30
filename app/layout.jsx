@@ -15,18 +15,19 @@ export const metadata = {
     template: '%s | Imam Ariadi',
   },
   description:
-    'Portofolio profesional Imam Ariadi - Fullstack Web & Mobile Developer spesialis Next.js, React, Node.js, dan Supabase. Menyediakan jasa pembuatan website modern, aplikasi mobile, dan bimbingan teknologi.',
+    'Portofolio profesional Imam Ariadi - Fullstack Web & Mobile Software Engineer spesialis Next.js, React, React Native, Node.js, PostgreSQL, dan Supabase.',
   keywords: [
     'Imam Ariadi',
     'Fullstack Developer',
+    'Software Engineer Indonesia',
     'Web Developer Indonesia',
     'Mobile App Developer',
     'Next.js Developer',
     'React Developer',
+    'React Native Developer',
     'Node.js',
+    'PostgreSQL',
     'Supabase Developer',
-    'Jasa Pembuatan Website',
-    'Bimbingan Skripsi IT',
     'Frontend Developer',
     'Backend Developer',
   ],
@@ -46,9 +47,9 @@ export const metadata = {
     locale: 'id_ID',
     url: baseUrl,
     siteName: 'Imam Ariadi Portfolio',
-    title: 'Imam Ariadi - Fullstack Web & Mobile Developer',
+    title: 'Imam Ariadi - Fullstack Web & Mobile Software Engineer',
     description:
-      'Solusi rekayasa perangkat lunak modern: landing page responsif, aplikasi web dinamis, aplikasi mobile, dan arsitektur backend scalable.',
+      'Portofolio karya rekayasa perangkat lunak modern: aplikasi web Next.js/React, aplikasi mobile React Native, dan arsitektur backend API yang skalabel.',
     images: [
       {
         url: '/assets/img/hero-section.png',

@@ -2,6 +2,7 @@ import { createServerClient } from '../lib/supabase/server';
 import HomePageClient from '../src/components/HomePageClient';
 import { portfolioData, allPortfolioData } from '../src/data/portfolioData';
 import { blogData } from '../src/data/blogData';
+import pricingJson from '../src/data/pricingData.json';
 
 export const revalidate = 60; // ISR: revalidate cache every 60 seconds
 
@@ -9,12 +10,14 @@ export default async function HomePage() {
   let projects = portfolioData;
   let allProjects = allPortfolioData;
   let blogs = blogData;
+  let pricingPackages = pricingJson.packages || [];
 
   try {
     const supabase = createServerClient();
-    const [projectsRes, blogsRes] = await Promise.allSettled([
+    const [projectsRes, blogsRes, pricingRes] = await Promise.allSettled([
       supabase.from('projects').select('*').order('created_at', { ascending: false }),
-      supabase.from('blogs').select('*').order('created_at', { ascending: false })
+      supabase.from('blogs').select('*').order('created_at', { ascending: false }),
+      supabase.from('pricing_packages').select('*').order('sort_order', { ascending: true }),
     ]);
 
     if (projectsRes.status === 'fulfilled' && projectsRes.value?.data && projectsRes.value.data.length > 0) {
@@ -60,6 +63,35 @@ export default async function HomePage() {
         featured: Boolean(b.featured)
       }));
     }
+
+    if (pricingRes.status === 'fulfilled' && pricingRes.value?.data && pricingRes.value.data.length > 0) {
+      pricingPackages = pricingRes.value.data.map((pkg) => ({
+        id: pkg.id,
+        category: pkg.category,
+        name: pkg.name,
+        badge: pkg.badge || '',
+        isPopular: Boolean(pkg.is_popular ?? pkg.isPopular),
+        price: pkg.price,
+        pricePeriod: pkg.price_period || pkg.pricePeriod || 'mulai dari / proyek',
+        description: pkg.description || '',
+        timeline: pkg.timeline || '',
+        features: Array.isArray(pkg.features)
+          ? pkg.features
+          : typeof pkg.features === 'string'
+            ? JSON.parse(pkg.features)
+            : [],
+        technologies: Array.isArray(pkg.technologies)
+          ? pkg.technologies
+          : typeof pkg.technologies === 'string'
+            ? JSON.parse(pkg.technologies)
+            : [],
+        whatsappMessage:
+          pkg.whatsapp_message ||
+          pkg.whatsappMessage ||
+          `Halo Mas Imam, saya tertarik dengan paket ${pkg.name}.`,
+        sortOrder: Number(pkg.sort_order ?? pkg.sortOrder ?? 0),
+      }));
+    }
   } catch (error) {
     console.warn('Supabase fetch notice on HomePage (using fallback data):', error?.message || error);
   }
@@ -69,6 +101,7 @@ export default async function HomePage() {
       initialProjects={projects}
       initialAllProjects={allProjects}
       initialBlogs={blogs}
+      initialPricingPackages={pricingPackages}
     />
   );
 }

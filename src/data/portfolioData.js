@@ -67,7 +67,7 @@ export const portfolioData = [
     technologies: ['React Native', 'Redux', 'AsyncStorage', 'Push Notifications'],
     type: 'demo',
     demoUrl: 'https://expo.dev/@imam/task-manager',
-    githubUrl: 'https://github.com/imam/task-manager-app',
+    githubUrl: '',
     featured: true
   },
 

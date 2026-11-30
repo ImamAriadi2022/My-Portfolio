@@ -4,10 +4,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { allPortfolioData, portfolioCategories } from '../data/portfolioData';
 import socialData from '../data/socialData.json';
+import { useAudienceMode } from '../hooks/useAudienceMode';
 import './AllProjects.css';
 
 // Modal untuk detail portfolio
 const PortfolioModal = ({ portfolio, isOpen, onClose }) => {
+  const { isClientMode } = useAudienceMode();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [imageAspectRatio, setImageAspectRatio] = useState('unknown');
   const [activeTab, setActiveTab] = useState('overview');
@@ -296,24 +298,40 @@ const PortfolioModal = ({ portfolio, isOpen, onClose }) => {
               {waNumber ? (
                 <a 
                   href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                    hasLiveDemo
-                      ? `Halo Mas Imam, saya melihat proyek "${portfolio.title}" di portfolio Anda dan tertarik untuk konsultasi pembuatan proyek serupa.`
-                      : `Halo Mas Imam, saya melihat dokumentasi proyek "${portfolio.title}" di portfolio Anda dan tertarik untuk request demo privat / diskusi proyek serupa.`
+                    isClientMode
+                      ? hasLiveDemo
+                        ? `Halo Mas Imam, saya melihat proyek "${portfolio.title}" di portfolio Anda dan tertarik untuk konsultasi pembuatan proyek serupa.`
+                        : `Halo Mas Imam, saya melihat dokumentasi proyek "${portfolio.title}" di portfolio Anda dan tertarik untuk request demo privat / diskusi proyek serupa.`
+                      : `Halo Mas Imam, saya telah melihat proyek "${portfolio.title}" di portofolio Anda dan tertarik untuk berdiskusi lebih lanjut terkait peluang kerja / interview.`
                   )}`}
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="btn btn-consult-unique"
-                  title="Konsultasi Proyek Serupa"
+                  title={isClientMode ? 'Konsultasi Proyek Serupa' : 'Diskusi Proyek / Jadwalkan Interview'}
                 >
-                  <i className="fa fa-whatsapp"></i> {hasLiveDemo ? 'Konsultasi Proyek' : 'Request Demo / Diskusi'}
+                  <i className="fa fa-whatsapp"></i>{' '}
+                  {isClientMode
+                    ? hasLiveDemo
+                      ? 'Konsultasi Proyek'
+                      : 'Request Demo / Diskusi'
+                    : 'Diskusikan Proyek / Interview'}
                 </a>
               ) : (
                 <a 
-                  href={`mailto:imamariadi775@gmail.com?subject=${encodeURIComponent(`Konsultasi Proyek: ${portfolio.title}`)}&body=${encodeURIComponent(`Halo Mas Imam, saya melihat proyek "${portfolio.title}" di portfolio Anda dan tertarik untuk berdiskusi.`)}`}
+                  href={`mailto:imamariadi775@gmail.com?subject=${encodeURIComponent(
+                    isClientMode
+                      ? `Konsultasi Proyek: ${portfolio.title}`
+                      : `Diskusi Proyek & Peluang Kerja: ${portfolio.title}`
+                  )}&body=${encodeURIComponent(
+                    isClientMode
+                      ? `Halo Mas Imam, saya melihat proyek "${portfolio.title}" di portfolio Anda dan tertarik untuk berdiskusi.`
+                      : `Halo Mas Imam, saya telah melihat proyek "${portfolio.title}" di portofolio Anda dan tertarik untuk berdiskusi lebih lanjut terkait peluang kerja / interview.`
+                  )}`}
                   className="btn btn-consult-unique"
-                  title="Konsultasi Proyek via Email"
+                  title={isClientMode ? 'Konsultasi Proyek via Email' : 'Hubungi via Email'}
                 >
-                  <i className="fa fa-envelope"></i> Diskusi Proyek
+                  <i className="fa fa-envelope"></i>{' '}
+                  {isClientMode ? 'Diskusi Proyek' : 'Diskusi / Interview'}
                 </a>
               )}
             </div>

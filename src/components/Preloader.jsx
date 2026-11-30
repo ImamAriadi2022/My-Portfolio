@@ -1,21 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const Preloader = ({ onLoadingComplete }) => {
   const [isLoading, setIsLoading] = useState(true);
+  const onCompleteRef = useRef(onLoadingComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onLoadingComplete;
+  }, [onLoadingComplete]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
-      // Notify parent component that loading is complete
-      if (onLoadingComplete) {
-        onLoadingComplete();
+      if (onCompleteRef.current) {
+        onCompleteRef.current();
       }
-    }, 2000); // Increased to 2 seconds for better UX
+    }, 2000);
 
     return () => clearTimeout(timer);
-  }, [onLoadingComplete]);
+  }, []);
 
   return (
     <div className={`preloader ${!isLoading ? 'fade-out' : ''}`} style={{

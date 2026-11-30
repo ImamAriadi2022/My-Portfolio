@@ -145,11 +145,11 @@ const StatisticsSection = () => {
             Wawasan berbasis data mengenai perjalanan profesional dan pencapaian proyek saya
           </p>
 
-          {/* Bar Sinkronisasi Waktu Nyata */}
+          {/* Ringkasan Capaian Tahunan */}
           <div className="stats-sync-bar">
             <span className="sync-badge" suppressHydrationWarning>
               <span className="sync-pulse-dot"></span>
-              Sinkronisasi Real-Time: <strong>{statsData.lastUpdated.monthName} {statsData.lastUpdated.year}</strong> (Pukul {statsData.lastUpdated.time} WIB)
+              Ringkasan Pengalaman &amp; Capaian Proyek (<strong>{statsData.lastUpdated.year}</strong>)
             </span>
           </div>
         </div>

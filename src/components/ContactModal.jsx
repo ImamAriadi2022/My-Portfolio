@@ -1,20 +1,53 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAudienceMode } from '../hooks/useAudienceMode';
 import './ContactModal.css';
 
+const HRD_SUBJECTS = [
+  'Undangan Interview / Rekrutmen',
+  'Penawaran Kerja Full-Time',
+  'Peluang Contract / Remote',
+  'Diskusi Teknis / Kolaborasi',
+  'Lainnya',
+];
+
+const CLIENT_SUBJECTS = [
+  'Pengembangan Website',
+  'Aplikasi Mobile (Android/iOS)',
+  'Backend & REST API',
+  'Bimbingan Skripsi / Belajar',
+  'Setup Server, VPS & Domain',
+  'Sesi Konsultasi Teknis',
+  'Lainnya',
+];
+
 export default function ContactModal({ isOpen, onClose }) {
+  const { mode, isHrdMode } = useAudienceMode();
+  const defaultSubject = isHrdMode ? HRD_SUBJECTS[0] : CLIENT_SUBJECTS[0];
+  const subjects = isHrdMode ? HRD_SUBJECTS : CLIENT_SUBJECTS;
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    subject: 'Pengembangan Website',
+    subject: defaultSubject,
     message: '',
   });
 
+  const [subjectTouched, setSubjectTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successData, setSuccessData] = useState(null);
+
+  useEffect(() => {
+    if (!subjectTouched && !successData) {
+      setFormData((prev) => ({
+        ...prev,
+        subject: mode === 'hrd' ? HRD_SUBJECTS[0] : CLIENT_SUBJECTS[0],
+      }));
+    }
+  }, [mode, subjectTouched, successData]);
 
   if (!isOpen) return null;
 
@@ -51,9 +84,10 @@ export default function ContactModal({ isOpen, onClose }) {
       name: '',
       email: '',
       phone: '',
-      subject: 'Pengembangan Website',
+      subject: isHrdMode ? HRD_SUBJECTS[0] : CLIENT_SUBJECTS[0],
       message: '',
     });
+    setSubjectTouched(false);
     setSuccessData(null);
     setErrorMsg('');
     onClose();
@@ -67,10 +101,12 @@ export default function ContactModal({ isOpen, onClose }) {
           <div>
             <h3 className="contact-modal-title">
               <i className="fa fa-paper-plane" style={{ color: 'var(--primary-color, #28a745)' }}></i>
-              Mulai Diskusi Proyek
+              {isHrdMode ? 'Hubungi untuk Rekrutmen / Diskusi' : 'Mulai Diskusi Proyek'}
             </h3>
             <p className="contact-modal-sub">
-              Sampaikan ide, kebutuhan aplikasi, atau konsultasi teknis Anda.
+              {isHrdMode
+                ? 'Terbuka untuk peluang Full-Time, Contract, maupun diskusi teknis bersama tim Anda.'
+                : 'Sampaikan ide, kebutuhan aplikasi, atau konsultasi teknis Anda.'}
             </p>
           </div>
           <button className="contact-modal-close" onClick={handleReset} aria-label="Tutup">
@@ -166,28 +202,37 @@ export default function ContactModal({ isOpen, onClose }) {
                 </div>
 
                 <div className="contact-form-group">
-                  <label className="contact-label">Layanan yang Dibutuhkan</label>
+                  <label className="contact-label">
+                    {isHrdMode ? 'Keperluan' : 'Layanan yang Dibutuhkan'}
+                  </label>
                   <select
                     className="contact-select"
                     value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    onChange={(e) => {
+                      setSubjectTouched(true);
+                      setFormData({ ...formData, subject: e.target.value });
+                    }}
                   >
-                    <option value="Pengembangan Website">Pengembangan Website</option>
-                    <option value="Aplikasi Mobile (Android/iOS)">Aplikasi Mobile (Android/iOS)</option>
-                    <option value="Backend & REST API">Backend & REST API</option>
-                    <option value="Bimbingan Skripsi / Belajar">Bimbingan Skripsi / Belajar</option>
-                    <option value="Setup Server, VPS & Domain">Setup Server, VPS & Domain</option>
-                    <option value="Sesi Konsultasi Teknis">Sesi Konsultasi Teknis</option>
-                    <option value="Lainnya">Lainnya</option>
+                    {subjects.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div className="contact-form-group">
-                <label className="contact-label">Detail Kebutuhan atau Pertanyaan *</label>
+                <label className="contact-label">
+                  {isHrdMode ? 'Pesan atau Detail Posisi *' : 'Detail Kebutuhan atau Pertanyaan *'}
+                </label>
                 <textarea
                   className="contact-textarea"
-                  placeholder="Ceritakan rencana proyek, estimasi timeline, atau kendala teknis yang ingin Anda selesaikan..."
+                  placeholder={
+                    isHrdMode
+                      ? 'Sampaikan informasi posisi, perusahaan, jadwal interview, atau hal yang ingin didiskusikan...'
+                      : 'Ceritakan rencana proyek, estimasi timeline, atau kendala teknis yang ingin Anda selesaikan...'
+                  }
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   required

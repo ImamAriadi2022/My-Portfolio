@@ -1,23 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Preloader from './Preloader';
 import Navbar from './Navbar';
 import HeroSection from './HeroSection';
 import ServicesSection from './ServicesSection';
+import PricingSection from './PricingSection';
 import Portfolio from './Portfolio';
 import BlogSection from './BlogSection';
 import StatisticsSection from './ContactSection';
 import Footer from './Footer';
 import ContactModal from './ContactModal';
 
-export default function HomePageClient({ initialProjects, initialAllProjects, initialBlogs }) {
+export default function HomePageClient({
+  initialProjects,
+  initialAllProjects,
+  initialBlogs,
+  initialPricingPackages,
+}) {
   const [isLoading, setIsLoading] = useState(true);
   const [isContactOpen, setIsContactOpen] = useState(false);
 
-  const handleLoadingComplete = () => {
+  const handleLoadingComplete = useCallback(() => {
     setIsLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     const loadScript = (src) => {
@@ -103,6 +109,7 @@ export default function HomePageClient({ initialProjects, initialAllProjects, in
       <Navbar isLoading={isLoading} />
       <HeroSection isLoading={isLoading} onOpenContact={() => setIsContactOpen(true)} />
       <ServicesSection />
+      <PricingSection initialPackages={initialPricingPackages} />
       <Portfolio initialProjects={initialProjects} initialAllProjects={initialAllProjects} />
       <BlogSection initialBlogs={initialBlogs} />
       <StatisticsSection />
