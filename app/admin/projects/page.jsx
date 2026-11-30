@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import MediaUploader from '../../../src/components/MediaUploader';
 import { adminFetch } from '../../../lib/adminFetch';
+import { formatProjectDate, getProjectDateValue } from '../../../lib/projectDate';
 
 const CATEGORIES = [
   { value: 'all', label: 'Semua Kategori' },
@@ -17,6 +18,7 @@ const INITIAL_FORM = {
   title: '',
   category: 'frontend-web',
   type: 'project',
+  projectDate: '',
   description: '',
   goal: '',
   architecture: '',
@@ -86,7 +88,10 @@ export default function AdminProjectsPage() {
 
   // Open Create Modal
   const openCreateModal = () => {
-    setFormData(INITIAL_FORM);
+    setFormData({
+      ...INITIAL_FORM,
+      projectDate: new Date().toISOString().slice(0, 10),
+    });
     setIsEditing(false);
     setFormError('');
     setModalOpen(true);
@@ -99,6 +104,10 @@ export default function AdminProjectsPage() {
       title: p.title || '',
       category: p.category || 'frontend-web',
       type: p.type || 'project',
+      projectDate:
+        p.project_date ||
+        p.projectDate ||
+        (p.created_at ? String(p.created_at).slice(0, 10) : ''),
       description: p.description || '',
       goal: p.goal || '',
       architecture: p.architecture || '',
@@ -148,7 +157,13 @@ export default function AdminProjectsPage() {
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Gagal menyimpan data.');
 
-      showToast(isEditing ? 'Proyek berhasil diperbarui!' : 'Proyek baru berhasil ditambahkan!');
+      showToast(
+        json.notice
+          ? json.notice
+          : isEditing
+            ? 'Proyek berhasil diperbarui!'
+            : 'Proyek baru berhasil ditambahkan!'
+      );
       setModalOpen(false);
       loadProjects();
     } catch (err) {
@@ -307,6 +322,9 @@ export default function AdminProjectsPage() {
                           </div>
                           <div style={{ fontSize: '11px', color: '#64748b' }}>
                             ID #{p.id} • {p.type === 'demo' ? 'Live Demo' : 'Proyek'}
+                            {formatProjectDate(getProjectDateValue(p))
+                              ? ` • ${formatProjectDate(getProjectDateValue(p))}`
+                              : ''}
                           </div>
                         </div>
                       </div>
@@ -453,6 +471,16 @@ export default function AdminProjectsPage() {
                       <option value="demo">Live Demo</option>
                     </select>
                   </div>
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Tanggal / Waktu Proyek</label>
+                  <input
+                    type="date"
+                    className="admin-input"
+                    value={formData.projectDate}
+                    onChange={(e) => setFormData({ ...formData, projectDate: e.target.value })}
+                  />
                 </div>
 
                 {/* Media Uploader Integration */}

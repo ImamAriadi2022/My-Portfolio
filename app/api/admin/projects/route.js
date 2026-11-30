@@ -1,7 +1,21 @@
 import { createServerClient } from '../../../../lib/supabase/server';
 import { requireAdminAuth } from '../../../../lib/supabase/adminAuth';
+import { sortProjectsByNewest } from '../../../../lib/projectDate';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+
+function normalizeProjectDate(val) {
+  if (!val || typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : null;
+}
+
+function isMissingProjectDateColumnError(error) {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const msg = String(error.message || '').toLowerCase();
+  return (code === '42703' || code === 'PGRST204') && msg.includes('project_date');
+}
 
 export async function GET(request) {
   const auth = await requireAdminAuth(request);
@@ -15,7 +29,7 @@ export async function GET(request) {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, data: sortProjectsByNewest(data || []) });
   } catch (error) {
     return NextResponse.json(
       { success: false, error: error.message || 'Gagal mengambil data proyek.' },
@@ -44,6 +58,8 @@ export async function POST(request) {
       demoUrl,
       githubUrl,
       details,
+      projectDate,
+      project_date,
       featured,
     } = body;
 
@@ -55,6 +71,7 @@ export async function POST(request) {
     }
 
     const supabase = createServerClient();
+    const resolvedDate = normalizeProjectDate(projectDate ?? project_date);
 
     const row = {
       title,
@@ -70,21 +87,35 @@ export async function POST(request) {
       demo_url: demoUrl || null,
       github_url: githubUrl || null,
       details: details || null,
+      project_date: resolvedDate,
       featured: Boolean(featured),
     };
 
-    const { data, error } = await supabase
+    let notice;
+    let { data, error } = await supabase
       .from('projects')
       .insert([row])
       .select()
       .single();
+
+    if (error && isMissingProjectDateColumnError(error)) {
+      const { project_date: _omitted, ...rowWithoutDate } = row;
+      const retry = await supabase
+        .from('projects')
+        .insert([rowWithoutDate])
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+      notice = 'Jalankan supabase/extend4.sql agar tanggal proyek tersimpan ke kolom project_date.';
+    }
 
     if (error) throw error;
 
     revalidatePath('/');
     revalidatePath('/all-projects');
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json(notice ? { success: true, data, notice } : { success: true, data });
   } catch (error) {
     console.error('Admin POST project error:', error);
     return NextResponse.json(
@@ -124,21 +155,38 @@ export async function PUT(request) {
     if (updates.demoUrl !== undefined) row.demo_url = updates.demoUrl;
     if (updates.githubUrl !== undefined) row.github_url = updates.githubUrl;
     if (updates.details !== undefined) row.details = updates.details;
+    if (updates.projectDate !== undefined || updates.project_date !== undefined) {
+      row.project_date = normalizeProjectDate(updates.projectDate ?? updates.project_date);
+    }
     if (updates.featured !== undefined) row.featured = Boolean(updates.featured);
 
-    const { data, error } = await supabase
+    let notice;
+    let { data, error } = await supabase
       .from('projects')
       .update(row)
       .eq('id', id)
       .select()
       .single();
 
+    if (error && isMissingProjectDateColumnError(error)) {
+      const { project_date: _omitted, ...rowWithoutDate } = row;
+      const retry = await supabase
+        .from('projects')
+        .update(rowWithoutDate)
+        .eq('id', id)
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+      notice = 'Jalankan supabase/extend4.sql agar tanggal proyek tersimpan ke kolom project_date.';
+    }
+
     if (error) throw error;
 
     revalidatePath('/');
     revalidatePath('/all-projects');
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json(notice ? { success: true, data, notice } : { success: true, data });
   } catch (error) {
     console.error('Admin PUT project error:', error);
     return NextResponse.json(

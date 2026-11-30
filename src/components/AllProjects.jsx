@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { allPortfolioData, portfolioCategories } from '../data/portfolioData';
 import socialData from '../data/socialData.json';
 import { useAudienceMode } from '../hooks/useAudienceMode';
+import { formatProjectDate, getProjectDateValue, sortProjectsByNewest } from '../../lib/projectDate';
 import './AllProjects.css';
 
 // Modal untuk detail portfolio
-const PortfolioModal = ({ portfolio, isOpen, onClose }) => {
+const PortfolioModal = ({ portfolio, isOpen, onClose, isLatest }) => {
   const { isClientMode } = useAudienceMode();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [imageAspectRatio, setImageAspectRatio] = useState('unknown');
@@ -45,6 +46,7 @@ const PortfolioModal = ({ portfolio, isOpen, onClose }) => {
     ? currentImageIndex 
     : 0;
   const currentItem = normalizedImages[safeIndex] || { url: '', caption: '' };
+  const formattedDate = formatProjectDate(getProjectDateValue(portfolio));
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % normalizedImages.length);
@@ -161,6 +163,16 @@ const PortfolioModal = ({ portfolio, isOpen, onClose }) => {
                 <span className="all-projects-category-badge-unique">
                   {portfolioCategories.find(cat => cat.id === portfolio.category)?.name}
                 </span>
+                {isLatest && (
+                  <span className="portfolio-latest-pill-unique">
+                    <i className="fa fa-bolt"></i> Project Terbaru
+                  </span>
+                )}
+                {formattedDate && (
+                  <span className="portfolio-modal-date-pill-unique">
+                    <i className="fa fa-calendar"></i> {formattedDate}
+                  </span>
+                )}
                 {hasLiveDemo ? (
                   <span className="all-projects-status-pill-unique online">
                     <span className="status-dot"></span> Live Online
@@ -343,13 +355,14 @@ const PortfolioModal = ({ portfolio, isOpen, onClose }) => {
 };
 
 // Card komponen untuk setiap portfolio item (Hanya 1 Gambar Cover Utama)
-const PortfolioCard = ({ portfolio, onClick }) => {
+const PortfolioCard = ({ portfolio, onClick, isLatest }) => {
   const [imageAspectRatio, setImageAspectRatio] = useState('unknown');
   const [imageError, setImageError] = useState(false);
 
   const images = portfolio.images || [portfolio.image];
   const coverImage = portfolio.image || (portfolio.images && portfolio.images[0]?.url) || (portfolio.images && portfolio.images[0]);
   const hasLiveDemo = Boolean(portfolio.demoUrl && portfolio.demoUrl !== '#');
+  const formattedDate = formatProjectDate(getProjectDateValue(portfolio));
 
   const handleImageLoad = (e) => {
     const img = e.target;
@@ -377,6 +390,14 @@ const PortfolioCard = ({ portfolio, onClick }) => {
         ) : (
           <div className="image-placeholder-unique">
             <i className="fa fa-image"></i>
+          </div>
+        )}
+
+        {/* Badge Project Terbaru */}
+        {isLatest && (
+          <div className="card-latest-badge-unique">
+            <i className="fa fa-bolt"></i>
+            <span>Project Terbaru</span>
           </div>
         )}
 
@@ -415,8 +436,15 @@ const PortfolioCard = ({ portfolio, onClick }) => {
       </div>
       
       <div className="all-projects-card-content-unique">
-        <div className="all-projects-card-category-unique">
-          {portfolioCategories.find(cat => cat.id === portfolio.category)?.name}
+        <div className="all-projects-card-meta-row-unique">
+          <div className="all-projects-card-category-unique">
+            {portfolioCategories.find(cat => cat.id === portfolio.category)?.name}
+          </div>
+          {formattedDate && (
+            <span className="portfolio-card-date-unique">
+              <i className="fa fa-calendar"></i> {formattedDate}
+            </span>
+          )}
         </div>
         <h3 className="all-projects-card-title-unique">{portfolio.title}</h3>
         <p className="all-projects-card-description-unique">{portfolio.description}</p>
@@ -458,7 +486,10 @@ const AllProjects = ({ initialProjects }) => {
   const [selectedPortfolio, setSelectedPortfolio] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const projectsList = initialProjects && initialProjects.length > 0 ? initialProjects : allPortfolioData;
+  const projectsList = sortProjectsByNewest(
+    initialProjects && initialProjects.length > 0 ? initialProjects : allPortfolioData
+  );
+  const latestProjectId = projectsList[0]?.id;
 
   // Filter portfolio berdasarkan kategori
   const filteredPortfolio = activeCategory === 'all' 
@@ -531,6 +562,7 @@ const AllProjects = ({ initialProjects }) => {
               <PortfolioCard 
                 key={portfolio.id}
                 portfolio={portfolio}
+                isLatest={portfolio.id === latestProjectId}
                 onClick={handlePortfolioClick}
               />
             ))}
@@ -548,6 +580,7 @@ const AllProjects = ({ initialProjects }) => {
       <PortfolioModal 
         portfolio={selectedPortfolio}
         isOpen={isModalOpen}
+        isLatest={selectedPortfolio?.id === latestProjectId}
         onClose={handleCloseModal}
       />
     </div>

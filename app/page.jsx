@@ -1,4 +1,5 @@
 import { createServerClient } from '../lib/supabase/server';
+import { sortProjectsByNewest } from '../lib/projectDate';
 import HomePageClient from '../src/components/HomePageClient';
 import { portfolioData, allPortfolioData } from '../src/data/portfolioData';
 import { blogData } from '../src/data/blogData';
@@ -8,8 +9,8 @@ import pricingJson from '../src/data/pricingData.json';
 export const revalidate = 60; // ISR: revalidate cache every 60 seconds
 
 export default async function HomePage() {
-  let projects = portfolioData;
-  let allProjects = allPortfolioData;
+  let projects = sortProjectsByNewest(portfolioData);
+  let allProjects = sortProjectsByNewest(allPortfolioData);
   let blogs = blogData;
   let pricingPackages = pricingJson.packages || [];
   let testimonials = clientTestimonials;
@@ -28,27 +29,31 @@ export default async function HomePage() {
     ]);
 
     if (projectsRes.status === 'fulfilled' && projectsRes.value?.data && projectsRes.value.data.length > 0) {
-      allProjects = projectsRes.value.data.map((p) => ({
-        id: p.id,
-        category: p.category,
-        title: p.title,
-        description: p.description,
-        goal: p.goal,
-        architecture: p.architecture,
-        features: Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? JSON.parse(p.features) : []),
-        image: p.image,
-        images: Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images) : (p.image ? [p.image] : [])),
-        technologies: Array.isArray(p.technologies) ? p.technologies : (typeof p.technologies === 'string' ? JSON.parse(p.technologies) : []),
-        type: p.type || 'project',
-        demoUrl: p.demo_url || p.demoUrl || '#',
-        githubUrl: p.github_url || p.githubUrl || '',
-        details: p.details || '',
-        featured: Boolean(p.featured)
-      }));
+      allProjects = sortProjectsByNewest(
+        projectsRes.value.data.map((p) => ({
+          id: p.id,
+          category: p.category,
+          title: p.title,
+          description: p.description,
+          goal: p.goal,
+          architecture: p.architecture,
+          features: Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? JSON.parse(p.features) : []),
+          image: p.image,
+          images: Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images) : (p.image ? [p.image] : [])),
+          technologies: Array.isArray(p.technologies) ? p.technologies : (typeof p.technologies === 'string' ? JSON.parse(p.technologies) : []),
+          type: p.type || 'project',
+          demoUrl: p.demo_url || p.demoUrl || '#',
+          githubUrl: p.github_url || p.githubUrl || '',
+          details: p.details || '',
+          projectDate: p.project_date || p.projectDate || (p.created_at ? String(p.created_at).slice(0, 10) : ''),
+          createdAt: p.created_at || '',
+          featured: Boolean(p.featured)
+        }))
+      );
 
-      // Top featured projects for homepage
+      // Top featured projects for homepage (already sorted newest-first)
       const featured = allProjects.filter((p) => p.featured);
-      projects = featured.length > 0 ? featured.slice(0, 3) : allProjects.slice(0, 3);
+      projects = sortProjectsByNewest(featured.length > 0 ? featured.slice(0, 3) : allProjects.slice(0, 3));
     }
 
     if (blogsRes.status === 'fulfilled' && blogsRes.value?.data && blogsRes.value.data.length > 0) {

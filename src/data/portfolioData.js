@@ -39,6 +39,7 @@ export const portfolioData = [
     type: 'demo',
     demoUrl: 'https://teralab-proteksi.vercel.app/',
     githubUrl: 'https://github.com/ImamAriadi2022/teralab-proteksi',
+    projectDate: '2026-10-15',
     featured: true
   },
 
@@ -68,6 +69,7 @@ export const portfolioData = [
     type: 'demo',
     demoUrl: 'https://expo.dev/@imam/task-manager',
     githubUrl: '',
+    projectDate: '2026-06-20',
     featured: true
   },
 
@@ -98,6 +100,7 @@ export const portfolioData = [
     demoUrl: null, // Belum terdeploy publik (lingkungan lokal / testnet)
     githubUrl: 'https://github.com/ImamAriadi2022/metamint-nft-dapp',
     details: 'API yang menangani 10,000+ transaksi per hari dengan response time rata-rata 150ms. Implementasi rate limiting, caching dengan Redis, dan monitoring dengan Prometheus.',
+    projectDate: '2026-02-10',
     featured: true
   }
 ];
@@ -129,7 +132,8 @@ export const allPortfolioData = [
     technologies: ['React', 'Redux Toolkit', 'Chart.js', 'Axios'],
     type: 'demo',
     demoUrl: 'https://social-dashboard-demo.vercel.app',
-    githubUrl: 'https://github.com/imam/social-dashboard'
+    githubUrl: 'https://github.com/imam/social-dashboard',
+    projectDate: '2025-11-05'
   },
 
   // Additional Mobile Apps
@@ -155,7 +159,8 @@ export const allPortfolioData = [
     technologies: ['React Native', 'OpenWeather API', 'AsyncStorage'],
     type: 'demo',
     demoUrl: 'https://expo.dev/@imam/weather-app',
-    githubUrl: 'https://github.com/imam/weather-app'
+    githubUrl: 'https://github.com/imam/weather-app',
+    projectDate: '2025-07-18'
   },
   
   // Additional Backend Projects (Contoh Proyek Belum Dideploy / Microservice Internal)
@@ -182,7 +187,8 @@ export const allPortfolioData = [
     type: 'project',
     demoUrl: null, // Microservice backend internal / belum terdeploy publik
     githubUrl: 'https://github.com/imam/auth-service',
-    details: 'Layanan terpusat yang menangani autentikasi untuk berbagai aplikasi dengan rate limiting dan pengelolaan sesi yang aman.'
+    details: 'Layanan terpusat yang menangani autentikasi untuk berbagai aplikasi dengan rate limiting dan pengelolaan sesi yang aman.',
+    projectDate: '2025-03-12'
   }
 ];
 
