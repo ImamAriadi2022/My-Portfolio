@@ -1,17 +1,21 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import MediaUploader from '../../../src/components/MediaUploader';
+import MultiMediaUploader from '../../../src/components/MultiMediaUploader';
 import { adminFetch } from '../../../lib/adminFetch';
 import { formatProjectDate, getProjectDateValue, getProjectYear } from '../../../lib/projectDate';
 
 const CATEGORIES = [
   { value: 'all', label: 'Semua Kategori' },
+  { value: 'fullstack-web', label: 'Full Stack Web' },
+  { value: 'fullstack-mobile', label: 'Full Stack Mobile' },
   { value: 'frontend-web', label: 'Frontend Web' },
   { value: 'frontend-mobile', label: 'Frontend Mobile' },
   { value: 'backend', label: 'Backend & API' },
   { value: 'ai', label: 'AI & Machine Learning' },
 ];
+
+const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label]));
 
 const PROJECT_STATUS_OPTIONS = [
   'Production',
@@ -24,15 +28,14 @@ const PROJECT_STATUS_OPTIONS = [
 const INITIAL_FORM = {
   id: null,
   title: '',
-  category: 'frontend-web',
+  category: 'fullstack-web',
   roleLabel: '',
   projectStatus: 'Production',
   type: 'project',
   projectDate: '',
   demoUrl: '',
   githubUrl: '',
-  image: '',
-  extraImages: '',
+  galleryImages: [],
   description: '',
   highlight: '',
   technologies: '',
@@ -42,42 +45,37 @@ const INITIAL_FORM = {
   featured: false,
 };
 
-function serializeImagesToLines(images, coverImage) {
-  if (!Array.isArray(images) || images.length === 0) return '';
-  return images
-    .map((item) => {
-      if (typeof item === 'string') return item;
-      if (item && typeof item === 'object') {
-        const url = item.url || item.image || item.src || '';
-        const caption = item.caption || item.title || '';
-        return caption ? `${url} | ${caption}` : url;
-      }
-      return '';
-    })
-    .filter((line) => line && line.trim() && line.trim() !== coverImage)
-    .join('\n');
-}
+function buildInitialGallery(project) {
+  const map = new Map();
 
-function parseGalleryImages(extraImagesText, coverImage) {
-  const list = [];
-  if (coverImage?.trim()) {
-    list.push({ url: coverImage.trim(), caption: 'Tampilan Utama' });
+  const addItem = (url, caption = '') => {
+    const cleanUrl = typeof url === 'string' ? url.trim() : '';
+    if (!cleanUrl) return;
+    if (!map.has(cleanUrl)) {
+      map.set(cleanUrl, { url: cleanUrl, caption: String(caption || '').trim() });
+    } else if (caption && !map.get(cleanUrl).caption) {
+      map.get(cleanUrl).caption = String(caption).trim();
+    }
+  };
+
+  if (project?.image) {
+    addItem(project.image, 'Tampilan Utama');
   }
-  if (extraImagesText && extraImagesText.trim()) {
-    const lines = extraImagesText
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
-    lines.forEach((line, idx) => {
-      const [rawUrl, ...captionParts] = line.split('|');
-      const url = rawUrl?.trim();
-      const caption = captionParts.join('|').trim() || `Halaman ${idx + 2}`;
-      if (url && url !== coverImage?.trim()) {
-        list.push({ url, caption });
+
+  if (Array.isArray(project?.images)) {
+    project.images.forEach((item) => {
+      if (typeof item === 'string') {
+        addItem(item, '');
+      } else if (item && typeof item === 'object') {
+        addItem(item.url || item.image || item.src, item.caption || item.title || '');
       }
     });
   }
-  return list;
+
+  return Array.from(map.values()).map((item, idx) => ({
+    url: item.url,
+    caption: item.caption || (idx === 0 ? 'Tampilan Utama' : ''),
+  }));
 }
 
 export default function AdminProjectsPage() {
@@ -156,7 +154,7 @@ export default function AdminProjectsPage() {
     setFormData({
       id: p.id,
       title: p.title || '',
-      category: p.category || 'frontend-web',
+      category: p.category || 'fullstack-web',
       roleLabel: p.role_label || p.roleLabel || '',
       projectStatus:
         p.project_status ||
@@ -169,8 +167,7 @@ export default function AdminProjectsPage() {
         (p.created_at ? String(p.created_at).slice(0, 10) : ''),
       demoUrl: hasDemo ? demoVal : '',
       githubUrl: p.github_url || p.githubUrl || '',
-      image: p.image || '',
-      extraImages: serializeImagesToLines(p.images, p.image),
+      galleryImages: buildInitialGallery(p),
       description: p.description || '',
       highlight: p.highlight || '',
       technologies: Array.isArray(p.technologies) ? p.technologies.join(', ') : '',
@@ -194,8 +191,15 @@ export default function AdminProjectsPage() {
   // Submit Save/Update
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.category || !formData.image.trim()) {
-      setFormError('Judul proyek, kategori, dan thumbnail/mockup visual wajib diisi.');
+    const cleanGallery = (formData.galleryImages || [])
+      .map((item, idx) => ({
+        url: item?.url?.trim() || '',
+        caption: item?.caption?.trim() || (idx === 0 ? 'Tampilan Utama' : `Halaman ${idx + 1}`),
+      }))
+      .filter((item) => item.url);
+
+    if (!formData.title.trim() || !formData.category || cleanGallery.length === 0) {
+      setFormError('Judul proyek, kategori, dan minimal 1 gambar mockup visual wajib diisi.');
       return;
     }
 
@@ -213,8 +217,8 @@ export default function AdminProjectsPage() {
       projectDate: formData.projectDate,
       demoUrl: formData.demoUrl.trim(),
       githubUrl: formData.githubUrl.trim(),
-      image: formData.image.trim(),
-      images: parseGalleryImages(formData.extraImages, formData.image),
+      image: cleanGallery[0].url,
+      images: cleanGallery,
       description: formData.description.trim(),
       highlight: formData.highlight.trim(),
       technologies: parsedTechTags,
@@ -424,10 +428,10 @@ export default function AdminProjectsPage() {
 
                       <td>
                         <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#e2e8f0' }}>
-                          {p.role_label || p.category}
+                          {p.role_label || CATEGORY_LABELS[p.category] || p.category}
                         </div>
                         <span className="admin-badge admin-badge-muted" style={{ marginTop: '4px' }}>
-                          {p.category}
+                          {CATEGORY_LABELS[p.category] || p.category}
                         </span>
                       </td>
 
@@ -555,10 +559,11 @@ export default function AdminProjectsPage() {
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     >
-                      <option value="frontend-web">Frontend Web</option>
-                      <option value="frontend-mobile">Frontend Mobile</option>
-                      <option value="backend">Backend &amp; API</option>
-                      <option value="ai">AI &amp; Machine Learning</option>
+                      {CATEGORIES.filter((cat) => cat.value !== 'all').map((cat) => (
+                        <option key={cat.value} value={cat.value}>
+                          {cat.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -628,26 +633,18 @@ export default function AdminProjectsPage() {
                   </div>
                 </div>
 
-                {/* 3. Thumbnail / Mockup Visual */}
+                {/* 3. Thumbnail / Mockup Visual & Galeri Multi-Gambar */}
                 <div className="admin-form-group">
-                  <label className="admin-label">Thumbnail / Mockup Visual Utama *</label>
+                  <label className="admin-label">
+                    Mockup Visual &amp; Galeri Proyek * (Bisa Lebih dari 1 Gambar)
+                  </label>
                   <small style={{ display: 'block', color: '#94a3b8', fontSize: '11.5px', marginBottom: '8px' }}>
-                    Gunakan screenshot tampilan utama (hero section) yang bersih atau device mockup (laptop/HP) — hindari hanya mengunggah logo proyek.
+                    Gunakan screenshot tampilan utama (hero section) atau device mockup (laptop/HP), bukan sekadar logo. Gambar #1 tampil sebagai cover kartu, dan seluruh gambar otomatis menjadi galeri di detail proyek.
                   </small>
-                  <MediaUploader
-                    label="Unggah Screenshot Hero / Device Mockup (Vercel Blob / WebP / PNG / JPG)"
-                    defaultUrl={formData.image}
-                    onUploadSuccess={(url) => setFormData({ ...formData, image: url })}
+                  <MultiMediaUploader
+                    images={formData.galleryImages}
+                    onChange={(galleryImages) => setFormData({ ...formData, galleryImages })}
                   />
-                  <div style={{ marginTop: '8px' }}>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      placeholder="Atau masukkan URL / path gambar mockup langsung (cth: /img/teralab.png)"
-                      value={formData.image}
-                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                    />
-                  </div>
                 </div>
 
                 {/* 4. Deskripsi Singkat & Impact / Highlight */}
@@ -729,19 +726,6 @@ export default function AdminProjectsPage() {
                     placeholder={'Integrasi pembayaran QRIS & Virtual Account otomatis\nDashboard analitik real-time\nManajemen jadwal & notifikasi WhatsApp'}
                     value={formData.features}
                     onChange={(e) => setFormData({ ...formData, features: e.target.value })}
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label className="admin-label">
-                    Screenshot Galeri Tambahan untuk Case Study (Opsional, 1 baris 1 URL | Caption)
-                  </label>
-                  <textarea
-                    className="admin-textarea"
-                    rows="2"
-                    placeholder={'/img/dashboard.png | Halaman Dashboard Transaksi\n/img/checkout.png | Alur Pembayaran QRIS'}
-                    value={formData.extraImages}
-                    onChange={(e) => setFormData({ ...formData, extraImages: e.target.value })}
                   />
                 </div>
 

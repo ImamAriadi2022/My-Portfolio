@@ -594,8 +594,17 @@
   max-height: 90vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   animation: adminModalFadeIn 0.25s ease-out;
+}
+
+.admin-modal > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 @keyframes adminModalFadeIn {
@@ -615,6 +624,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .admin-modal-title {
@@ -640,7 +650,27 @@
 .admin-modal-body {
   padding: 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   flex: 1;
+  min-height: 0;
+}
+
+.admin-modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.admin-modal-body::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+.admin-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
+
+.admin-modal-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(40, 167, 69, 0.55);
 }
 
 .admin-modal-footer {
@@ -648,6 +678,7 @@
   border-top: 1px solid var(--admin-card-border);
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   justify-content: flex-end;
   gap: 12px;
 }

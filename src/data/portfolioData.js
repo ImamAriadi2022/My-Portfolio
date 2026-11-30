@@ -212,10 +212,12 @@ export const allPortfolioData = [
 
 export const portfolioCategories = [
   { id: 'all', name: 'Semua Proyek', icon: 'fa-th' },
+  { id: 'fullstack-web', name: 'Full Stack Web', icon: 'fa-laptop' },
+  { id: 'fullstack-mobile', name: 'Full Stack Mobile', icon: 'fa-tablet' },
   { id: 'frontend-web', name: 'Web Frontend', icon: 'fa-globe' },
   { id: 'frontend-mobile', name: 'Aplikasi Mobile', icon: 'fa-mobile' },
   { id: 'backend', name: 'Backend & API', icon: 'fa-server' },
-  { id: 'ai', name: 'Kecerdasan Buatan (AI)', icon: 'fa-robot' },
+  { id: 'ai', name: 'Kecerdasan Buatan (AI)', icon: 'fa-cogs' },
 ];
 
 export const services = [
