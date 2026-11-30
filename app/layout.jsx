@@ -91,14 +91,32 @@ export default function RootLayout({ children }) {
             __html: `
               (function() {
                 try {
-                  var m = localStorage.getItem('imam_audience_mode') || 'hrd';
-                  document.documentElement.setAttribute('data-audience-mode', m);
-                  if (m === 'client') {
-                    document.documentElement.classList.add('client-theme');
-                    if (document.body) document.body.classList.add('client-theme');
+                  var h = (window.location.hostname || '').toLowerCase();
+                  var m = 'hrd';
+                  if (h === 'imam-ariadi.vercel.app' || h.endsWith('.vercel.app')) {
+                    m = 'client';
+                  } else if (h === 'imamdev.my.id' || h === 'www.imamdev.my.id' || h.endsWith('.imamdev.my.id')) {
+                    m = 'hrd';
                   } else {
-                    document.documentElement.classList.add('hrd-theme');
-                    if (document.body) document.body.classList.add('hrd-theme');
+                    var p = new URLSearchParams(window.location.search).get('mode');
+                    if (p === 'client' || p === 'hrd') m = p;
+                  }
+                  var root = document.documentElement;
+                  root.setAttribute('data-audience-mode', m);
+                  if (m === 'client') {
+                    root.classList.remove('hrd-theme');
+                    root.classList.add('client-theme');
+                    if (document.body) {
+                      document.body.classList.remove('hrd-theme');
+                      document.body.classList.add('client-theme');
+                    }
+                  } else {
+                    root.classList.remove('client-theme');
+                    root.classList.add('hrd-theme');
+                    if (document.body) {
+                      document.body.classList.remove('client-theme');
+                      document.body.classList.add('hrd-theme');
+                    }
                   }
                 } catch(e) {}
               })();

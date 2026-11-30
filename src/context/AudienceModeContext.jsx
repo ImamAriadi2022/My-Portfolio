@@ -1,9 +1,14 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import {
+  HRD_MODE,
+  CLIENT_MODE,
+  resolveAudienceModeFromHost,
+} from '../../lib/audienceMode';
 
 const AudienceModeContext = createContext({
-  mode: 'hrd',
+  mode: HRD_MODE,
   isHrdMode: true,
   isClientMode: false,
   setMode: () => {},
@@ -11,28 +16,33 @@ const AudienceModeContext = createContext({
 });
 
 export const AudienceModeProvider = ({ children }) => {
-  const [mode, setModeState] = useState('hrd');
+  const [mode, setModeState] = useState(HRD_MODE);
 
-  // Initialize from localStorage if available, default to 'hrd'
+  // Initialize from current domain/hostname (and optional ?mode= query on localhost)
   useEffect(() => {
-    try {
-      const savedMode = localStorage.getItem('imam_audience_mode');
-      if (savedMode === 'client' || savedMode === 'hrd') {
-        setModeState(savedMode);
-      }
-    } catch {
-      // Ignore localStorage read errors in private browsing / SSR
+    if (typeof window !== 'undefined') {
+      const resolvedMode = resolveAudienceModeFromHost(
+        window.location.hostname,
+        window.location.search
+      );
+      setModeState(resolvedMode);
     }
   }, []);
 
-  // Synchronize data attribute and class on <html> and <body> for global CSS palette theming
+  // Synchronize data attribute and theme class on <html> and <body>
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-audience-mode', mode);
-      if (mode === 'client') {
+      const root = document.documentElement;
+      root.setAttribute('data-audience-mode', mode);
+
+      if (mode === CLIENT_MODE) {
+        root.classList.add('client-theme');
+        root.classList.remove('hrd-theme');
         document.body.classList.add('client-theme');
         document.body.classList.remove('hrd-theme');
       } else {
+        root.classList.add('hrd-theme');
+        root.classList.remove('client-theme');
         document.body.classList.add('hrd-theme');
         document.body.classList.remove('client-theme');
       }
@@ -40,32 +50,19 @@ export const AudienceModeProvider = ({ children }) => {
   }, [mode]);
 
   const setMode = (newMode) => {
-    if (newMode === 'client' || newMode === 'hrd') {
+    if (newMode === CLIENT_MODE || newMode === HRD_MODE) {
       setModeState(newMode);
-      try {
-        localStorage.setItem('imam_audience_mode', newMode);
-      } catch {
-        // Ignore localStorage write errors
-      }
     }
   };
 
   const toggleMode = () => {
-    setModeState((prev) => {
-      const next = prev === 'hrd' ? 'client' : 'hrd';
-      try {
-        localStorage.setItem('imam_audience_mode', next);
-      } catch {
-        // Ignore localStorage write errors
-      }
-      return next;
-    });
+    setModeState((prev) => (prev === HRD_MODE ? CLIENT_MODE : HRD_MODE));
   };
 
   const value = {
     mode,
-    isHrdMode: mode === 'hrd',
-    isClientMode: mode === 'client',
+    isHrdMode: mode === HRD_MODE,
+    isClientMode: mode === CLIENT_MODE,
     setMode,
     toggleMode,
   };
