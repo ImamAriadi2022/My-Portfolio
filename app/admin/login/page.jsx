@@ -35,11 +35,10 @@ export default function AdminLoginPage() {
       }
 
       if (data?.session) {
-        localStorage.setItem('imam_admin_session', data.session.user.email);
         setSuccessMsg('Login berhasil! Mengalihkan ke dashboard...');
         setTimeout(() => {
           router.replace('/admin');
-        }, 800);
+        }, 500);
       }
     } catch (err) {
       console.error('Supabase Login Error:', err);
@@ -51,44 +50,6 @@ export default function AdminLoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  // Sign up as new admin in Supabase
-  const handleSignUp = async () => {
-    if (!email || !password) {
-      setErrorMsg('Masukkan email dan kata sandi untuk mendaftar.');
-      return;
-    }
-
-    setLoading(true);
-    setErrorMsg('');
-    setSuccessMsg('');
-
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-
-      if (data?.user) {
-        setSuccessMsg('Pendaftaran berhasil! Silakan cek email untuk konfirmasi atau login langsung.');
-      }
-    } catch (err) {
-      setErrorMsg(err.message || 'Gagal mendaftarkan akun baru.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Instant direct access mode for local development/testing
-  const handleDemoAccess = () => {
-    localStorage.setItem('imam_admin_session', 'admin@imamariadi.com');
-    setSuccessMsg('Masuk sebagai Admin...');
-    setTimeout(() => {
-      router.replace('/admin');
-    }, 600);
   };
 
   return (
@@ -156,34 +117,9 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div style={{ display: 'flex', gap: '10px', marginTop: '14px' }}>
-          <button
-            type="button"
-            className="admin-btn-secondary"
-            style={{ flex: 1, justifyContent: 'center', fontSize: '12px', padding: '9px 12px' }}
-            onClick={handleSignUp}
-            disabled={loading}
-          >
-            Daftar Akun Baru
-          </button>
-
-          <button
-            type="button"
-            className="admin-btn-secondary"
-            style={{
-              flex: 1,
-              justifyContent: 'center',
-              fontSize: '12px',
-              padding: '9px 12px',
-              borderColor: 'rgba(40, 167, 69, 0.4)',
-              color: '#34ce57',
-            }}
-            onClick={handleDemoAccess}
-            title="Masuk langsung untuk demonstrasi dan pengujian"
-          >
-            Akses Langsung
-          </button>
-        </div>
+        <p style={{ marginTop: '16px', marginBottom: 0, textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
+          Akun admin dikelola melalui Supabase Dashboard → Authentication → Users.
+        </p>
       </div>
     </div>
   );

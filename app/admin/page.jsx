@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { adminFetch } from '../../lib/adminFetch';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -13,9 +14,9 @@ export default function AdminDashboard() {
     async function loadDashboardData() {
       try {
         const [statsRes, projectsRes, blogsRes] = await Promise.all([
-          fetch('/api/admin/stats').then((r) => r.json()),
-          fetch('/api/admin/projects').then((r) => r.json()),
-          fetch('/api/admin/blogs').then((r) => r.json()),
+          adminFetch('/api/admin/stats').then((r) => r.json()),
+          adminFetch('/api/admin/projects').then((r) => r.json()),
+          adminFetch('/api/admin/blogs').then((r) => r.json()),
         ]);
 
         if (statsRes.success) setStats(statsRes.data);

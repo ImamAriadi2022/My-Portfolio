@@ -1,7 +1,11 @@
 import { createServerClient } from '../../../../lib/supabase/server';
+import { requireAdminAuth } from '../../../../lib/supabase/adminAuth';
 import { NextResponse } from 'next/server';
 
-export async function GET() {
+export async function GET(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const supabase = createServerClient();
 

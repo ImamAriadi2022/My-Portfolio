@@ -1,8 +1,12 @@
 import { createServerClient } from '../../../../lib/supabase/server';
+import { requireAdminAuth } from '../../../../lib/supabase/adminAuth';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
-export async function GET() {
+export async function GET(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase
@@ -21,6 +25,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const body = await request.json();
     const {
@@ -97,6 +104,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const body = await request.json();
     const { id, ...updates } = body;
@@ -153,6 +163,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

@@ -24,11 +24,9 @@ export default function AdminLayout({ children }) {
         if (!mounted) return;
 
         const currentSession = data?.session;
-        // Also check if local admin session flag is stored
-        const localAdmin = typeof window !== 'undefined' && localStorage.getItem('imam_admin_session');
 
-        if (currentSession || localAdmin) {
-          setSession(currentSession || { user: { email: localAdmin || 'admin@imamariadi.com' } });
+        if (currentSession) {
+          setSession(currentSession);
           if (isLoginPage) {
             router.replace('/admin');
           }
@@ -53,11 +51,8 @@ export default function AdminLayout({ children }) {
         setSession(newSession);
         if (isLoginPage) router.replace('/admin');
       } else {
-        const localAdmin = typeof window !== 'undefined' && localStorage.getItem('imam_admin_session');
-        if (!localAdmin) {
-          setSession(null);
-          if (!isLoginPage) router.replace('/admin/login');
-        }
+        setSession(null);
+        if (!isLoginPage) router.replace('/admin/login');
       }
     });
 
@@ -73,9 +68,6 @@ export default function AdminLayout({ children }) {
       await supabase.auth.signOut();
     } catch (e) {
       console.warn('Sign out error:', e);
-    }
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('imam_admin_session');
     }
     setSession(null);
     router.replace('/admin/login');
@@ -118,6 +110,8 @@ export default function AdminLayout({ children }) {
       </div>
     );
   }
+
+  if (!session) return null;
 
   const navLinks = [
     {

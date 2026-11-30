@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import MediaUploader from '../../../src/components/MediaUploader';
+import { adminFetch } from '../../../lib/adminFetch';
 
 const INITIAL_BLOG_FORM = {
   id: null,
@@ -46,7 +47,7 @@ export default function AdminBlogsPage() {
   const loadBlogs = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/blogs');
+      const res = await adminFetch('/api/admin/blogs');
       const json = await res.json();
       if (json.success) {
         setBlogs(json.data || []);
@@ -138,7 +139,7 @@ export default function AdminBlogsPage() {
       const endpoint = '/api/admin/blogs';
       const method = isEditing ? 'PUT' : 'POST';
 
-      const res = await fetch(endpoint, {
+      const res = await adminFetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -162,7 +163,7 @@ export default function AdminBlogsPage() {
     if (!deleteId) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/blogs?id=${deleteId}`, {
+      const res = await adminFetch(`/api/admin/blogs?id=${deleteId}`, {
         method: 'DELETE',
       });
       const json = await res.json();

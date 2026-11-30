@@ -11,16 +11,22 @@ export async function POST(request) {
 
 async function handleRevalidate(request) {
   const { searchParams } = new URL(request.url);
-  const secret = searchParams.get('secret');
+  const secret = searchParams.get('secret') || request.headers.get('x-revalidate-secret');
   const path = searchParams.get('path') || '/';
   const tag = searchParams.get('tag');
 
-  const validSecret = process.env.REVALIDATE_SECRET || 'imam_portfolio_secret_2026';
+  const validSecret = process.env.REVALIDATE_SECRET;
 
-  // Validate security token if secret is configured or passed
-  if (secret && secret !== validSecret) {
+  if (!validSecret) {
     return NextResponse.json(
-      { success: false, message: 'Invalid revalidation secret token.' },
+      { success: false, message: 'REVALIDATE_SECRET is not configured on the server.' },
+      { status: 503 }
+    );
+  }
+
+  if (!secret || secret !== validSecret) {
+    return NextResponse.json(
+      { success: false, message: 'Invalid or missing revalidation secret token.' },
       { status: 401 }
     );
   }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import MediaUploader from '../../../src/components/MediaUploader';
+import { adminFetch } from '../../../lib/adminFetch';
 
 const CATEGORIES = [
   { value: 'all', label: 'Semua Kategori' },
@@ -55,7 +56,7 @@ export default function AdminProjectsPage() {
   const loadProjects = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/projects');
+      const res = await adminFetch('/api/admin/projects');
       const json = await res.json();
       if (json.success) {
         setProjects(json.data || []);
@@ -138,7 +139,7 @@ export default function AdminProjectsPage() {
       const endpoint = '/api/admin/projects';
       const method = isEditing ? 'PUT' : 'POST';
 
-      const res = await fetch(endpoint, {
+      const res = await adminFetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -162,7 +163,7 @@ export default function AdminProjectsPage() {
     if (!deleteId) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/projects?id=${deleteId}`, {
+      const res = await adminFetch(`/api/admin/projects?id=${deleteId}`, {
         method: 'DELETE',
       });
       const json = await res.json();

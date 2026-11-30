@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { adminFetch } from '../../../lib/adminFetch';
 
 export default function AdminLeadsPage() {
   const [leads, setLeads] = useState([]);
@@ -27,7 +28,7 @@ export default function AdminLeadsPage() {
   const loadLeads = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/leads');
+      const res = await adminFetch('/api/admin/leads');
       const json = await res.json();
       if (json.success) {
         setLeads(json.data || []);
@@ -47,7 +48,7 @@ export default function AdminLeadsPage() {
   // Update Status
   const handleUpdateStatus = async (id, newStatus) => {
     try {
-      const res = await fetch('/api/admin/leads', {
+      const res = await adminFetch('/api/admin/leads', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: newStatus }),
@@ -70,7 +71,7 @@ export default function AdminLeadsPage() {
     if (!deleteId) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/leads?id=${deleteId}`, {
+      const res = await adminFetch(`/api/admin/leads?id=${deleteId}`, {
         method: 'DELETE',
       });
       const json = await res.json();

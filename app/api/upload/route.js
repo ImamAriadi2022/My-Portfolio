@@ -1,4 +1,5 @@
 import { put, del, list } from '@vercel/blob';
+import { requireAdminAuth } from '../../../lib/supabase/adminAuth';
 import { NextResponse } from 'next/server';
 import path from 'path';
 import fs from 'fs/promises';
@@ -32,6 +33,9 @@ function sanitizeFilename(originalName = 'file') {
  * Menerima upload gambar (proyek/blog) atau dokumen PDF (CV)
  */
 export async function POST(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const contentType = request.headers.get('content-type') || '';
     let fileBuffer;
@@ -113,6 +117,16 @@ export async function POST(request) {
     }
 
     // 4. Fallback Lokal (Saat development offline / sebelum token Vercel dimasukkan)
+    if (process.env.VERCEL === '1' || process.env.VERCEL === 'true') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Vercel Blob belum dikonfigurasi (BLOB_READ_WRITE_TOKEN kosong). Hubungkan Vercel Blob Store di Dashboard Vercel.',
+        },
+        { status: 503 }
+      );
+    }
+
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
     await fs.mkdir(uploadsDir, { recursive: true });
     const localFilePath = path.join(uploadsDir, safeFilename);
@@ -141,6 +155,9 @@ export async function POST(request) {
  * Menghapus berkas media yang sudah diunggah
  */
 export async function DELETE(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   const { searchParams } = new URL(request.url);
   const fileUrl = searchParams.get('url');
 
@@ -179,7 +196,10 @@ export async function DELETE(request) {
  * GET /api/upload
  * Menampilkan ringkasan berkas media
  */
-export async function GET() {
+export async function GET(request) {
+  const auth = await requireAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       const { blobs } = await list({ limit: 20 });

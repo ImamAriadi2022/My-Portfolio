@@ -22,29 +22,31 @@ export async function POST(request) {
       );
     }
 
-    let leadData = null;
-    try {
-      const supabase = createServerClient();
-      const { data, error } = await supabase
-        .from('leads')
-        .insert([
-          {
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            phone: phone ? phone.trim() : null,
-            subject: subject ? subject.trim() : 'Konsultasi Proyek',
-            message: message.trim(),
-            status: 'unread',
-          },
-        ])
-        .select()
-        .single();
+    const supabase = createServerClient();
+    const { data: leadData, error } = await supabase
+      .from('leads')
+      .insert([
+        {
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          phone: phone ? phone.trim() : null,
+          subject: subject ? subject.trim() : 'Konsultasi Proyek',
+          message: message.trim(),
+          status: 'unread',
+        },
+      ])
+      .select()
+      .single();
 
-      if (!error && data) {
-        leadData = data;
-      }
-    } catch (dbErr) {
-      console.warn('Leads table insert warning (table might need extend2.sql):', dbErr.message);
+    if (error) {
+      console.error('Supabase leads insert error:', error);
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Gagal menyimpan pesan ke database. Silakan coba lagi atau hubungi langsung via WhatsApp.',
+        },
+        { status: 500 }
+      );
     }
 
     // Format WhatsApp follow-up URL
@@ -55,7 +57,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: 'Terima kasih! Pesan Anda telah berhasil terkirim.',
-      data: leadData || { name, email, subject, message },
+      data: leadData,
       whatsappUrl,
     });
   } catch (error) {

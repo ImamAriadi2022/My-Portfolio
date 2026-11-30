@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import pricingJson from '../../../src/data/pricingData.json';
+import { adminFetch } from '../../../lib/adminFetch';
 
 const PRICING_CATEGORIES = [
   { value: 'all', label: 'Semua Kategori' },
@@ -58,7 +59,7 @@ export default function AdminPricingPage() {
   const loadPackages = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/pricing');
+      const res = await adminFetch('/api/admin/pricing');
       const json = await res.json();
       if (json.success) {
         setPackages(json.data || []);
@@ -144,7 +145,7 @@ export default function AdminPricingPage() {
       const endpoint = '/api/admin/pricing';
       const method = isEditing ? 'PUT' : 'POST';
 
-      const res = await fetch(endpoint, {
+      const res = await adminFetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -168,7 +169,7 @@ export default function AdminPricingPage() {
     if (!deleteId) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/pricing?id=${encodeURIComponent(deleteId)}`, {
+      const res = await adminFetch(`/api/admin/pricing?id=${encodeURIComponent(deleteId)}`, {
         method: 'DELETE',
       });
       const json = await res.json();
@@ -213,7 +214,7 @@ export default function AdminPricingPage() {
           sort_order: defaultPackages.indexOf(p) + 1,
         };
 
-        const res = await fetch('/api/admin/pricing', {
+        const res = await adminFetch('/api/admin/pricing', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
