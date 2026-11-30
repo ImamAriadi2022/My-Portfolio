@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import TermsModal from './TermsModal';
 import socialData from '../data/socialData.json';
 import { useAudienceMode } from '../hooks/useAudienceMode';
@@ -154,11 +155,22 @@ const Footer = ({ onOpenContact }) => {
                   </a>
                 </li>
                 {isClientMode && (
-                  <li>
-                    <a href="#pricing" onClick={(e) => scrollToSection(e, 'pricing')}>
-                      Paket Harga
-                    </a>
-                  </li>
+                  <>
+                    <li>
+                      <a href="#pricing" onClick={(e) => scrollToSection(e, 'pricing')}>
+                        Paket Harga
+                      </a>
+                    </li>
+                    <li>
+                      <Link href="/order">Pesan Proyek</Link>
+                    </li>
+                    <li>
+                      <Link href="/order/track">Lacak Pesanan</Link>
+                    </li>
+                    <li>
+                      <Link href="/client">Portal Pelanggan</Link>
+                    </li>
+                  </>
                 )}
                 <li>
                   <a href="#portfolio" onClick={(e) => scrollToSection(e, 'portfolio')}>Portofolio</a>

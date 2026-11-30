@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { clientTestimonials, generateSynchronizedProjectData } from '../data/projectData';
 
-const StatisticsSection = () => {
+const StatisticsSection = ({ initialTestimonials }) => {
   const [activeTab, setActiveTab] = useState('overview');
+  const activeTestimonials =
+    initialTestimonials && initialTestimonials.length > 0
+      ? initialTestimonials
+      : clientTestimonials;
   const [statsData, setStatsData] = useState(() => generateSynchronizedProjectData(new Date()));
   const [animatedStats, setAnimatedStats] = useState({});
   const [chartKey] = useState(1);
@@ -364,7 +368,7 @@ const StatisticsSection = () => {
               <div className="tab-panel testimonials-panel">
                 <h4>Testimoni & Ulasan Klien</h4>
                 <div className="testimonials-grid">
-                  {clientTestimonials.map((testimonial) => (
+                  {activeTestimonials.map((testimonial) => (
                     <div key={testimonial.id} className="testimonial-card">
                       <div className="testimonial-header">
                         <div className="client-info">

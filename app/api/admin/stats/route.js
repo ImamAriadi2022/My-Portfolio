@@ -9,17 +9,32 @@ export async function GET(request) {
   try {
     const supabase = createServerClient();
 
-    const [projectsRes, blogsRes, pricingRes, leadsRes] = await Promise.allSettled([
-      supabase.from('projects').select('id, featured, category', { count: 'exact' }),
-      supabase.from('blogs').select('id, featured, category', { count: 'exact' }),
-      supabase.from('pricing_packages').select('id, is_popular, category', { count: 'exact' }),
-      supabase.from('leads').select('id, status', { count: 'exact' }),
-    ]);
+    const [projectsRes, blogsRes, pricingRes, leadsRes, ordersRes, testimonialsRes] =
+      await Promise.allSettled([
+        supabase.from('projects').select('id, featured, category', { count: 'exact' }),
+        supabase.from('blogs').select('id, featured, category', { count: 'exact' }),
+        supabase.from('pricing_packages').select('id, is_popular, category', { count: 'exact' }),
+        supabase.from('leads').select('id, status', { count: 'exact' }),
+        supabase.from('orders').select('id, status', { count: 'exact' }),
+        supabase.from('testimonials').select('id, is_published', { count: 'exact' }),
+      ]);
 
-    const projectsData = projectsRes.status === 'fulfilled' && !projectsRes.value.error ? projectsRes.value.data : [];
-    const blogsData = blogsRes.status === 'fulfilled' && !blogsRes.value.error ? blogsRes.value.data : [];
-    const pricingData = pricingRes.status === 'fulfilled' && !pricingRes.value.error ? pricingRes.value.data : [];
-    const leadsData = leadsRes.status === 'fulfilled' && !leadsRes.value.error ? leadsRes.value.data : [];
+    const projectsData =
+      projectsRes.status === 'fulfilled' && !projectsRes.value.error ? projectsRes.value.data : [];
+    const blogsData =
+      blogsRes.status === 'fulfilled' && !blogsRes.value.error ? blogsRes.value.data : [];
+    const pricingData =
+      pricingRes.status === 'fulfilled' && !pricingRes.value.error ? pricingRes.value.data : [];
+    const leadsData =
+      leadsRes.status === 'fulfilled' && !leadsRes.value.error ? leadsRes.value.data : [];
+    const ordersData =
+      ordersRes.status === 'fulfilled' && !ordersRes.value.error ? ordersRes.value.data : [];
+    const testimonialsData =
+      testimonialsRes.status === 'fulfilled' && !testimonialsRes.value.error
+        ? testimonialsRes.value.data
+        : [];
+
+    const activeStatuses = new Set(['pending_review', 'confirmed', 'in_progress', 'review']);
 
     const stats = {
       projects: {
@@ -38,6 +53,15 @@ export async function GET(request) {
         total: leadsData.length,
         unread: leadsData.filter((l) => l.status === 'unread').length,
       },
+      orders: {
+        total: ordersData.length,
+        active: ordersData.filter((o) => activeStatuses.has(o.status)).length,
+        completed: ordersData.filter((o) => o.status === 'completed').length,
+      },
+      testimonials: {
+        total: testimonialsData.length,
+        published: testimonialsData.filter((t) => t.is_published).length,
+      },
       supabaseConnected: true,
       lastChecked: new Date().toISOString(),
     };
@@ -53,6 +77,8 @@ export async function GET(request) {
           blogs: { total: 0, featured: 0 },
           pricing: { total: 0, popular: 0 },
           leads: { total: 0, unread: 0 },
+          orders: { total: 0, active: 0, completed: 0 },
+          testimonials: { total: 0, published: 0 },
           supabaseConnected: false,
         },
       },

@@ -35,6 +35,15 @@ export default function AdminLoginPage() {
       }
 
       if (data?.session) {
+        const metaRole =
+          data.session.user?.app_metadata?.role ||
+          data.session.user?.user_metadata?.role;
+        if (metaRole === 'client') {
+          await supabase.auth.signOut();
+          setErrorMsg('Akun ini adalah akun pelanggan, bukan admin. Silakan masuk melalui /client/login.');
+          return;
+        }
+
         setSuccessMsg('Login berhasil! Mengalihkan ke dashboard...');
         setTimeout(() => {
           router.replace('/admin');

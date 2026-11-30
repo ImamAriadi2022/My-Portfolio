@@ -92,6 +92,39 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Orders Card */}
+        <div className="admin-stat-card">
+          <div className="admin-stat-icon-wrapper admin-stat-icon-amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </div>
+          <div className="admin-stat-info">
+            <span className="admin-stat-value">{stats?.orders ? stats.orders.total : 0}</span>
+            <span className="admin-stat-label">Pesanan Proyek</span>
+            <span className="admin-stat-sub" style={{ color: '#fbbf24' }}>
+              {stats?.orders ? `${stats.orders.active} aktif • ${stats.orders.completed} selesai` : '0 aktif'}
+            </span>
+          </div>
+        </div>
+
+        {/* Testimonials Card */}
+        <div className="admin-stat-card">
+          <div className="admin-stat-icon-wrapper admin-stat-icon-green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </div>
+          <div className="admin-stat-info">
+            <span className="admin-stat-value">{stats?.testimonials ? stats.testimonials.total : 0}</span>
+            <span className="admin-stat-label">Testimoni Klien</span>
+            <span className="admin-stat-sub">
+              {stats?.testimonials ? `${stats.testimonials.published} ditampilkan` : '0 ditampilkan'}
+            </span>
+          </div>
+        </div>
+
         {/* Leads & Messages Card */}
         <div className="admin-stat-card">
           <div className="admin-stat-icon-wrapper" style={{ background: 'rgba(236, 72, 153, 0.12)', color: '#f472b6', border: '1px solid rgba(236, 72, 153, 0.25)' }}>
@@ -155,6 +188,12 @@ export default function AdminDashboard() {
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               Kelola Harga
+            </Link>
+            <Link href="/admin/orders" className="admin-btn-primary" style={{ background: 'linear-gradient(135deg, #059669, #047857)', borderColor: '#059669' }}>
+              Kelola Pesanan
+            </Link>
+            <Link href="/admin/testimonials" className="admin-btn-primary" style={{ background: 'linear-gradient(135deg, #ca8a04, #a16207)', borderColor: '#ca8a04' }}>
+              Kelola Testimoni
             </Link>
             <Link href="/admin/leads" className="admin-btn-primary" style={{ background: 'linear-gradient(135deg, #db2777, #be185d)', borderColor: '#db2777' }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

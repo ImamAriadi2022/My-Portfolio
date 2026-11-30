@@ -2,6 +2,7 @@ import { createServerClient } from '../lib/supabase/server';
 import HomePageClient from '../src/components/HomePageClient';
 import { portfolioData, allPortfolioData } from '../src/data/portfolioData';
 import { blogData } from '../src/data/blogData';
+import { clientTestimonials } from '../src/data/projectData';
 import pricingJson from '../src/data/pricingData.json';
 
 export const revalidate = 60; // ISR: revalidate cache every 60 seconds
@@ -11,13 +12,19 @@ export default async function HomePage() {
   let allProjects = allPortfolioData;
   let blogs = blogData;
   let pricingPackages = pricingJson.packages || [];
+  let testimonials = clientTestimonials;
 
   try {
     const supabase = createServerClient();
-    const [projectsRes, blogsRes, pricingRes] = await Promise.allSettled([
+    const [projectsRes, blogsRes, pricingRes, testimonialsRes] = await Promise.allSettled([
       supabase.from('projects').select('*').order('created_at', { ascending: false }),
       supabase.from('blogs').select('*').order('created_at', { ascending: false }),
       supabase.from('pricing_packages').select('*').order('sort_order', { ascending: true }),
+      supabase
+        .from('testimonials')
+        .select('*')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false }),
     ]);
 
     if (projectsRes.status === 'fulfilled' && projectsRes.value?.data && projectsRes.value.data.length > 0) {
@@ -92,6 +99,21 @@ export default async function HomePage() {
         sortOrder: Number(pkg.sort_order ?? pkg.sortOrder ?? 0),
       }));
     }
+
+    if (
+      testimonialsRes.status === 'fulfilled' &&
+      testimonialsRes.value?.data &&
+      testimonialsRes.value.data.length > 0
+    ) {
+      testimonials = testimonialsRes.value.data.map((t) => ({
+        id: t.id,
+        name: t.client_name,
+        company: t.company || 'Klien Proyek',
+        project: t.project_title,
+        rating: Number(t.rating || 5),
+        comment: t.comment,
+      }));
+    }
   } catch (error) {
     console.warn('Supabase fetch notice on HomePage (using fallback data):', error?.message || error);
   }
@@ -102,6 +124,7 @@ export default async function HomePage() {
       initialAllProjects={allProjects}
       initialBlogs={blogs}
       initialPricingPackages={pricingPackages}
+      initialTestimonials={testimonials}
     />
   );
 }

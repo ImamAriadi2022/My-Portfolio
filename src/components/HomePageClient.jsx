@@ -17,6 +17,7 @@ export default function HomePageClient({
   initialAllProjects,
   initialBlogs,
   initialPricingPackages,
+  initialTestimonials,
 }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -112,7 +113,7 @@ export default function HomePageClient({
       <PricingSection initialPackages={initialPricingPackages} />
       <Portfolio initialProjects={initialProjects} initialAllProjects={initialAllProjects} />
       <BlogSection initialBlogs={initialBlogs} />
-      <StatisticsSection />
+      <StatisticsSection initialTestimonials={initialTestimonials} />
       <Footer onOpenContact={() => setIsContactOpen(true)} />
       <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
     </div>

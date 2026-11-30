@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import ParticlesBackground from './ParticlesBackground';
 import { useAudienceMode } from '../hooks/useAudienceMode';
 
@@ -163,50 +164,92 @@ const HeroSection = ({ onOpenContact }) => {
                   : 'Saya seorang Fullstack Web & Mobile Software Engineer berpengalaman lebih dari 3 tahun dalam merancang arsitektur backend, antarmuka web/mobile modern, dan sistem produksi yang skalabel.'}
               </p>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary banner_btn"
-                  onClick={onOpenContact}
-                  style={{
-                    background: isClientMode
-                      ? 'linear-gradient(135deg, #c99700, #8a6700)'
-                      : 'linear-gradient(135deg, #28a745, #1e7e34)',
-                    borderColor: isClientMode ? '#c99700' : '#28a745',
-                    color: '#ffffff',
-                    cursor: 'pointer',
-                    boxShadow: isClientMode
-                      ? '0 4px 15px rgba(201, 151, 0, 0.35)'
-                      : '0 4px 15px rgba(40, 167, 69, 0.35)',
-                    transition: 'all 0.3s ease',
-                  }}
-                >
-                  {isClientMode ? 'Konsultasi Proyek' : 'Hubungi / Rekrut Saya'}
-                </button>
-                {isHrdMode && (
-                  <a 
-                    href="/cv" 
-                    className="btn btn-secondary banner_btn"
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                  >
-                    Unduh CV
-                  </a>
-                )}
-                {isClientMode && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const el = document.getElementById('pricing');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="btn btn-secondary banner_btn btn-hero-client-login"
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <i className="fa fa-tags" style={{ marginRight: '6px' }}></i>
-                    Lihat Paket Harga
-                  </button>
+                {isClientMode ? (
+                  <>
+                    <Link
+                      href="/order"
+                      className="btn btn-secondary banner_btn"
+                      style={{
+                        background: 'linear-gradient(135deg, #c99700, #8a6700)',
+                        borderColor: '#c99700',
+                        color: '#ffffff',
+                        boxShadow: '0 4px 15px rgba(201, 151, 0, 0.35)',
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
+                      <i className="fa fa-shopping-bag" style={{ marginRight: '6px' }}></i>
+                      Pesan Proyek
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const el = document.getElementById('pricing');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="btn btn-secondary banner_btn btn-hero-client-login"
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <i className="fa fa-tags" style={{ marginRight: '6px' }}></i>
+                      Lihat Paket Harga
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-secondary banner_btn"
+                      onClick={onOpenContact}
+                      style={{
+                        background: 'linear-gradient(135deg, #28a745, #1e7e34)',
+                        borderColor: '#28a745',
+                        color: '#ffffff',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 15px rgba(40, 167, 69, 0.35)',
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
+                      Hubungi / Rekrut Saya
+                    </button>
+                    {isHrdMode && (
+                      <a 
+                        href="/cv" 
+                        className="btn btn-secondary banner_btn"
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                      >
+                        Unduh CV
+                      </a>
+                    )}
+                  </>
                 )}
               </div>
+              {isClientMode && (
+                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '14px', fontSize: '13px' }}>
+                  <Link href="/client" style={{ color: 'var(--primary-color-light, #dfb135)', fontWeight: 500 }}>
+                    <i className="fa fa-user-circle" style={{ marginRight: '6px' }}></i>
+                    Portal Pelanggan
+                  </Link>
+                  <Link href="/order/track" style={{ color: '#cbd5e1', fontWeight: 500 }}>
+                    <i className="fa fa-search" style={{ marginRight: '6px' }}></i>
+                    Lacak Pesanan
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={onOpenContact}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: 0,
+                      color: '#94a3b8',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <i className="fa fa-comments" style={{ marginRight: '6px' }}></i>
+                    Tanya Cepat
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           <div className="col-lg-6 col-md-6">

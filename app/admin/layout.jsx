@@ -24,6 +24,15 @@ export default function AdminLayout({ children }) {
         if (!mounted) return;
 
         const currentSession = data?.session;
+        const metaRole =
+          currentSession?.user?.app_metadata?.role ||
+          currentSession?.user?.user_metadata?.role;
+
+        if (currentSession && metaRole === 'client') {
+          setSession(null);
+          router.replace('/client');
+          return;
+        }
 
         if (currentSession) {
           setSession(currentSession);
@@ -47,6 +56,14 @@ export default function AdminLayout({ children }) {
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return;
+      const metaRole =
+        newSession?.user?.app_metadata?.role ||
+        newSession?.user?.user_metadata?.role;
+      if (newSession && metaRole === 'client') {
+        setSession(null);
+        router.replace('/client');
+        return;
+      }
       if (newSession) {
         setSession(newSession);
         if (isLoginPage) router.replace('/admin');
@@ -154,6 +171,25 @@ export default function AdminLayout({ children }) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <line x1="12" y1="1" x2="12" y2="23" />
           <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+      ),
+    },
+    {
+      href: '/admin/orders',
+      label: 'Pesanan Proyek',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      ),
+    },
+    {
+      href: '/admin/testimonials',
+      label: 'Testimoni Klien',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
         </svg>
       ),
     },

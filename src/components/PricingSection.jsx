@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAudienceMode } from '../hooks/useAudienceMode';
 import pricingJson from '../data/pricingData.json';
 import socialData from '../data/socialData.json';
@@ -163,11 +164,18 @@ const PricingSection = ({ initialPackages }) => {
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pricing-cta-btn-unique"
+                    className="pricing-wa-btn-unique"
                   >
                     <i className="fa fa-whatsapp"></i>
-                    <span>Pesan / Konsultasi Paket</span>
+                    <span>Diskusi &amp; Deal WA</span>
                   </a>
+                  <Link
+                    href={`/order?package=${encodeURIComponent(pkg.id)}`}
+                    className="pricing-cta-btn-unique"
+                  >
+                    <i className="fa fa-shopping-bag"></i>
+                    <span>Pesan Proyek</span>
+                  </Link>
                 </div>
               </div>
             );

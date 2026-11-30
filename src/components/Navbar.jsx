@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useScrollPosition } from '../hooks/useScrollEffects';
 import { useAudienceMode } from '../hooks/useAudienceMode';
 
@@ -110,6 +111,29 @@ const Navbar = ({ isLoading }) => {
                 Statistik
               </a>
             </li>
+            {isClientMode && (
+              <>
+                <li className="nav-item">
+                  <Link
+                    className="nav-link"
+                    href="/order"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Pesan Proyek
+                  </Link>
+                </li>
+                <li className="nav-item nav-item-login">
+                  <Link
+                    className="btn-nav-login"
+                    href="/client"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <i className="fa fa-user-circle" style={{ marginRight: '6px' }}></i>
+                    Akun Klien
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </div>
       </div>
